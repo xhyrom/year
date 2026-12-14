@@ -47,6 +47,9 @@ export function defaultMascotFor(archetype: ArchetypeId, seed: string): MascotCo
     'media-mage': { eyes: 'bright', accessory: 'headphones', backdrop: 'grid' },
     'dm-diplomat': { eyes: 'wink', mouth: 'smile', antenna: 'single' },
     'signal-hopper': { eyes: 'star', mouth: 'smirk', antenna: 'loops' },
+    'voice-goblin': { accessory: 'headphones', mouth: 'open' },
+    'reaction-machine': { eyes: 'star', antenna: 'loops' },
+    lurker: { eyes: 'sleepy', mouth: 'flat' },
   }
   return { ...defaults, ...traits[archetype] }
 }

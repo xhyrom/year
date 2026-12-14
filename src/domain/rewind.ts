@@ -161,6 +161,9 @@ export type ArchetypeId =
   | 'media-mage'
   | 'dm-diplomat'
   | 'signal-hopper'
+  | 'voice-goblin'
+  | 'reaction-machine'
+  | 'lurker'
   | 'balanced-echo'
 
 export interface ArchetypeResult {
