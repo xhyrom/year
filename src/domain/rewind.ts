@@ -92,6 +92,16 @@ export interface PrivateCounters {
   emailsOpened: number | null; nitroUpsells: number | null; messagesReported: number | null
 }
 
+export interface MoneyTotal { currency: string; amount: number; count: number }   // amount in major units
+
+export interface PrivateInsights {
+  years: Record<number, { spend: MoneyTotal[]; counters: PrivateCounters | null }>
+  allTime: { spend: MoneyTotal[]; counters: PrivateCounters | null }
+  ageSignals: { estimatedAgeGroup?: string; inferredAgeGroup?: string; predictedAge?: string } | null
+  adTraits: string[] | null
+  account: { friends: number; blocked: number; connections: { type: string; count: number }[] } | null
+}
+
 export interface PeriodStats {
   year: number
   profile: Profile
@@ -131,6 +141,7 @@ export interface AnalysisResult {
   warnings: string[]
   source: 'demo' | 'package'
   activityStream: 'analytics' | 'reporting' | null
+  privateInsights: PrivateInsights
 }
 
 export interface Achievement {

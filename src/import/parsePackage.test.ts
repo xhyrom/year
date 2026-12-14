@@ -135,6 +135,22 @@ describe('parsePackage', () => {
     expect(result.years[2025].messageCount).toBe(1)
   })
 
+  it('collects private insights without leaking them into the period stats', async () => {
+    const entries = [
+      ...packageEntries('json').filter((item) => item.path !== 'Account/user.json'),
+      entry('Account/user.json', JSON.stringify({ ...user, connections: [{ type: 'steam', name: 'SecretSteamName', id: '777' }], predicted_age: '25-34' })),
+      entry('Account/user_data_exports/discord_billing/payments.json', JSON.stringify([{ status: 1, amount: 999, currency: 'eur', created_at: '2025-06-01T12:00:00Z' }])),
+      entry('Ads/traits.json', JSON.stringify(['SecretTraitXyz'])),
+    ]
+    const result = await parsePackage(entries)
+    expect(result.privateInsights.allTime.spend).toEqual([{ currency: 'EUR', amount: 9.99, count: 1 }])
+    expect(result.privateInsights.adTraits).toEqual(['SecretTraitXyz'])
+    expect(result.privateInsights.ageSignals).toEqual({ predictedAge: '25-34' })
+    expect(result.privateInsights.account?.connections).toEqual([{ type: 'steam', count: 1 }])
+    const years = JSON.stringify(result.years)
+    for (const secret of ['SecretTraitXyz', 'SecretSteamName', '9.99', '25-34']) expect(years).not.toContain(secret)
+  })
+
   it('uses guild files as server names when the index has none', async () => {
     const result = await parsePackage([
       ...noTranscripts(),

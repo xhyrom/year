@@ -1,6 +1,7 @@
 import { createActivityAccumulator } from '../domain/activityStats'
 import type { ActivityAccumulator } from '../domain/activityStats'
 import { dmNameFromIndex } from '../domain/people'
+import { buildPrivateInsights, findAdTraits } from '../domain/privateInsights'
 import { createStatsAccumulator } from '../domain/statistics'
 import type { StatsAccumulator } from '../domain/statistics'
 import type { AnalysisResult, ChannelMeta, Profile, RewindMessage } from '../domain/rewind'
@@ -221,8 +222,30 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
     const accumulator = accumulators.get(year) ?? createStatsAccumulator(profile, year)
     return [year, accumulator.finish({ firstYearByChannel, firstYearByGuild, personNames, channels, activity: activity?.finishYear(year) ?? null })]
   }))
+
+  let payments: unknown[] | null = null
+  const paymentsEntry = locate(layout.payments)
+  if (paymentsEntry) {
+    try {
+      const parsed = parseJsonText(await paymentsEntry.text())
+      if (Array.isArray(parsed)) payments = parsed
+    } catch { warnings.push('Payments could not be read.') }
+  }
+  const adFiles: { path: string; json: unknown }[] = []
+  for (const adEntry of uniqueEntries) {
+    const folders = adEntry.path.split('/').slice(0, -1)
+    if (!adEntry.path.toLowerCase().endsWith('.json') || !folders.some((folder) => folder.toLowerCase().includes('ads'))) continue
+    try { adFiles.push({ path: adEntry.path, json: parseJsonText(await adEntry.text()) }) } catch { /* optional data */ }
+  }
+  const privateInsights = buildPrivateInsights({
+    user: rawUser,
+    payments,
+    years: yearOptions,
+    counters: (year) => activity?.privateCounters(year) ?? null,
+    adTraits: findAdTraits(adFiles),
+  })
   onProgress?.({ stage: 'summary', current: 1, total: 1 })
-  return { profile, years, yearOptions, warnings, source: 'package', activityStream: activity ? layout.activity.stream : null }
+  return { profile, years, yearOptions, warnings, source: 'package', activityStream: activity ? layout.activity.stream : null, privateInsights }
 }
 
 function isRecord(value: unknown): boolean {
