@@ -16,10 +16,11 @@ export function App() {
     return <CardStudio stats={rewind.stats} archetype={rewind.archetype} mascot={rewind.mascot} onBack={() => rewind.setPhase('recap')} />
   }
 
+  // Phase 'private' renders the recap until the private view exists.
   return (
     <main className="rewind-app">
       <header className="app-bar"><span className="wordmark"><span>re</span><i>/</i>wind</span><PeriodPicker years={rewind.analysis.yearOptions} selected={rewind.selectedYear} onChange={rewind.selectYear} /><button className="button button-quiet" type="button" onClick={rewind.goHome}>New import</button></header>
-      <Recap key={rewind.selectedYear} stats={rewind.stats} archetype={rewind.archetype} mascot={rewind.mascot} onMascotChange={rewind.setMascot} onOpenStudio={() => rewind.setPhase('studio')} />
+      <Recap key={rewind.selectedYear} stats={rewind.stats} archetype={rewind.archetype} mascot={rewind.mascot} onMascotChange={rewind.setMascot} onOpenStudio={() => rewind.setPhase('studio')} onOpenPrivate={rewind.openPrivate} warnings={rewind.analysis.warnings} activityStream={rewind.analysis.activityStream} />
     </main>
   )
 }

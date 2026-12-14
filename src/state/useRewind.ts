@@ -7,7 +7,7 @@ import type { AnalysisResult } from '../domain/rewind'
 import { analyzeDiscordZip } from '../import/importClient'
 import type { ImportProgress } from '../import/packageTypes'
 
-export type AppPhase = 'landing' | 'importing' | 'recap' | 'studio'
+export type AppPhase = 'landing' | 'importing' | 'recap' | 'studio' | 'private'
 
 const importMessages: Record<string, string> = {
   INVALID_ZIP: 'The ZIP could not be read. Download your Discord Data Package again and choose an undamaged file.',
@@ -75,7 +75,8 @@ export function useRewind() {
     setSelectedYear(year)
     if (analysis?.years[year]) setMascot(defaultMascotFor(deriveArchetype(analysis.years[year]).id, `${analysis.profile.id}-${year}`))
   }
+  const openPrivate = () => setPhase('private')
   const stats = analysis && selectedYear !== null ? analysis.years[selectedYear] ?? null : null
   const archetype = stats ? deriveArchetype(stats) : null
-  return { phase, setPhase, analysis, selectedYear, selectYear, stats, archetype, mascot, setMascot, progress, error, startDemo, importFile, cancelImport, goHome }
+  return { phase, setPhase, analysis, selectedYear, selectYear, stats, archetype, mascot, setMascot, progress, error, startDemo, importFile, cancelImport, goHome, openPrivate }
 }
