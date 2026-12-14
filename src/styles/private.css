@@ -1,0 +1,27 @@
+.private-view { min-height: calc(100svh - 85px); background: var(--paper); padding-bottom: 4rem; }
+.private-intro { background: var(--ink); color: var(--ice); padding: 1.5rem clamp(1.2rem, 4vw, 4rem) 3rem; }
+.private-nav { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 2.5rem; }
+.private-nav .text-button { color: var(--ice); }
+.private-intro h1 { font-size: clamp(3rem, 7vw, 6.4rem); line-height: .9; letter-spacing: -.07em; color: var(--butter); margin: 0 0 1.2rem; }
+.private-promise { max-width: 560px; font-size: 1.1rem; line-height: 1.5; margin: 0; }
+.private-empty { max-width: 560px; margin: 1.2rem 0 0; padding-left: 1rem; border-left: 3px solid var(--coral); }
+.private-block { max-width: 880px; margin: 0 clamp(1.2rem, 4vw, 4rem); padding: 2rem 0; border-bottom: 1px solid var(--line); }
+.private-block h2 { font-size: 1.7rem; letter-spacing: -.04em; margin: 0 0 1rem; color: var(--cobalt); }
+.private-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.private-table th, .private-table td { padding: .65rem 0; border-top: 1px solid var(--line); text-align: right; }
+.private-table th:first-child { text-align: left; font-weight: 600; }
+.private-table thead th { border-top: 0; color: var(--muted); font-size: .82rem; font-weight: 720; }
+.private-table td { font-family: var(--display); font-size: 1.15rem; }
+.private-age { margin: 0; display: grid; gap: 1rem; }
+.private-age dt { font-weight: 720; }
+.private-age dd { margin: .2rem 0 0; display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+.private-age strong { font-family: var(--display); font-size: 1.6rem; color: var(--cobalt); }
+.private-age span { color: var(--muted); font-size: .88rem; }
+.private-account { margin: 0 0 1rem; display: flex; gap: 3rem; }
+.private-account dt { color: var(--muted); font-size: .82rem; }
+.private-account dd { margin: 0; font-family: var(--display); font-size: 2.6rem; letter-spacing: -.05em; }
+.private-connections, .private-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.private-connections li { display: flex; gap: .6rem; align-items: baseline; padding: .4rem .9rem; background: var(--mint); border-radius: 999px; }
+.private-chips li { padding: .4rem .9rem; background: var(--butter); border-radius: 999px; font-weight: 650; }
+.studio-header .studio-back { display: flex; gap: 1.2rem; align-items: center; }
+@media (max-width: 650px) { .private-account { gap: 1.5rem; } .private-nav { flex-direction: column; align-items: flex-start; } }

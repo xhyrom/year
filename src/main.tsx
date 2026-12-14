@@ -7,6 +7,7 @@ import './styles/recap.css'
 import './styles/mascot.css'
 import './styles/studio.css'
 import './styles/cards.css'
+import './styles/private.css'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 

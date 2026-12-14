@@ -20,9 +20,9 @@ const formats: Array<{ id: CardFormat; label: string }> = [{ id: 'story', label:
 const palettes: StudioPalette[] = ['cobalt', 'paper', 'butter', 'coral']
 const templateIds = templates.map((template) => template.id)
 
-interface Props { stats: PeriodStats; archetype: ArchetypeResult; mascot: MascotConfig; onBack: () => void }
+interface Props { stats: PeriodStats; archetype: ArchetypeResult; mascot: MascotConfig; onBack: () => void; onOpenPrivate?: () => void }
 
-export function CardStudio({ stats, archetype, mascot, onBack }: Props) {
+export function CardStudio({ stats, archetype, mascot, onBack, onOpenPrivate }: Props) {
   const [options, setOptions] = useState<CardOptions>({ template: 'portrait', format: 'story', palette: 'cobalt', showNames: false, avatar: mascot })
   const [busy, setBusy] = useState<'single' | 'all' | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -68,7 +68,7 @@ export function CardStudio({ stats, archetype, mascot, onBack }: Props) {
   }
 
   return <div className="studio-shell">
-    <header className="studio-header"><div><button className="text-button" type="button" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" />Back to Rewind</button><p>Card Studio / {stats.year}</p></div><div className="studio-ready"><i />ready to share</div></header>
+    <header className="studio-header"><div><div className="studio-back"><button className="text-button" type="button" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" />Back to Rewind</button>{onOpenPrivate && <button className="text-button" type="button" onClick={onOpenPrivate}>What Discord knows</button>}</div><p>Card Studio / {stats.year}</p></div><div className="studio-ready"><i />ready to share</div></header>
     <main className="studio-layout">
       <section className="studio-stage">
         <div className="card-viewport" ref={viewport}><div className="preview-card" data-testid="preview-card" data-template={options.template} data-format={options.format} style={{ width: displayWidth, height: dimensions.height * scale }}><div className="preview-scaler" style={{ width: dimensions.width, height: dimensions.height, transform: `scale(${scale})` }}><CardArtwork stats={stats} archetype={archetype} options={options} /></div></div></div>
