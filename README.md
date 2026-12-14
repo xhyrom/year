@@ -4,15 +4,16 @@ A private, visual year-in-review built from an official Discord Data Package. It
 
 ## Features
 
-- Seven cinematic recap scenes with a compact, no-scroll desktop layout
+- Cinematic recap scenes with a compact, no-scroll desktop layout; People, On air, Habits, Moments and Screen time appear when the export has the data for them
 - Message statistics for every year available in the export
 - Top conversations, servers, emoji, daily/monthly rhythms and activity streaks
 - Deterministic archetype, level, rarity and achievements
 - Original customizable SVG mascot
-- Four distinct card designs in Card Studio
+- Six card designs in Card Studio, including **On air** (voice) and **Crew**
 - **9:16 (1080×1920), 4:5 (1080×1350) and 1:1 (1080×1080)** PNG downloads
-- Four-card ZIP bundle download
+- Card ZIP bundle download
 - Anonymous labels by default, with optional server-name visibility
+- A private **What Discord knows** screen that stays out of cards and downloads
 - Complete fictional demo with no import required
 - Keyboard navigation, reduced motion and mobile layouts
 
@@ -53,7 +54,16 @@ There are no environment variables, serverless functions, API keys or runtime se
 2. Choose **Request all of my data** and select **JSON**.
 3. Download the original ZIP when Discord sends it and drop it into Rewind. No need to unzip.
 
-The parser supports current `messages.json`, legacy `messages.csv`, mixed-case paths and message keys, quoted/multiline CSV, profile data, local avatars, channel metadata and recognized relationship names. Large packages are processed incrementally in a dedicated Web Worker instead of retaining the entire message corpus.
+The parser supports:
+
+- **Messages:** current `messages.json`, legacy `messages.csv`, mixed-case paths and message keys, quoted/multiline CSV, profile data, local avatars, channel metadata and recognized relationship names.
+- **Localized packages:** entries are located by path shape, so translated folder names work.
+- **Activity stream:** the event file under `Activity/analytics` or `Activity/reporting`, which can be very large. It is streamed in chunks and only the event types Rewind uses are parsed. It unlocks voice time, app opens and session time, reactions, servers joined, slash commands and edits.
+- **Servers:** the server list, used for names and the "servers you are in now" figure.
+
+Large packages are processed incrementally in a dedicated Web Worker instead of retaining the entire message corpus.
+
+Activity-based stats are **never estimated**. If the export lacks the data, the value is shown as unknown (not zero), and scenes or cards that depend on it are hidden.
 
 ## What the metrics mean
 
@@ -63,6 +73,10 @@ The parser supports current `messages.json`, legacy `messages.csv`, mixed-case p
 - A streak is the longest sequence of calendar days with at least one message.
 - Level, rarity and archetype are playful interpretations of your own metrics, not a scientific assessment or global ranking.
 - Voice time, game time and other unavailable values are **never estimated or invented**. New metrics require reliable data in the export itself.
+
+## What Discord knows
+
+A separate, private screen summarizes what Discord's own data says about you: spending, notification clicks, crashes, logins, captchas, emails opened, Nitro offers shown, reports, age signals, ad traits and account counts. It is reachable from the recap and Card Studio, is never rendered into any card or downloaded file, and is dropped on refresh.
 
 ## Privacy
 
@@ -88,7 +102,7 @@ The browser suite verifies:
 - The complete demo journey after going offline
 - Every recap scene's desktop document height
 - All three downloaded PNG dimensions and signatures
-- The four-card ZIP and compact Field Report overflow
+- The card ZIP and compact Field Report overflow
 - Name visibility, keyboard navigation, reduced motion and mobile overflow
 
 Visual-review screenshots are written to the ignored `artifacts/` directory.
