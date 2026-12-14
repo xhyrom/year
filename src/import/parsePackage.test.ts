@@ -64,6 +64,22 @@ describe('parsePackage', () => {
     expect((await parsePackage(bom)).years[2025].messageCount).toBe(1)
   })
 
+  it('streams activity from a wrapped localized package and warns about unreadable events', async () => {
+    const activity = [
+      '{"event_type":"app_opened","timestamp":"2025-03-01T12:00:00.000Z"}',
+      '{"event_type":"join_voice_channel","timestamp":"2025-03-01T12:00:00.000Z"}',
+    ].join('\n')
+    const wrapped = await Promise.all(packageEntries('json').map(async (item) => entry(
+      `Discord Data/${item.path.replace(/^Account\//, 'Cuenta/').replace(/^Messages\//, 'Mensajes/')}`,
+      await item.bytes(),
+    )))
+    wrapped.push(entry('Discord Data/Actividad/analytics/events-2025-00000-of-00001.json', activity))
+    const progress: string[] = []
+    const result = await parsePackage(wrapped, (p) => progress.push(p.stage))
+    expect(result.warnings).toContain('1 join_voice_channel events could not be read.')
+    expect(progress).toContain('activity')
+  })
+
   it('uses relationship names for DMs without network lookups', async () => {
     const entries = packageEntries('json')
     entries.push(entry('MESSAGES/C456/messages.json', JSON.stringify([{ id: '2', timestamp: '2025-02-01T12:00:00Z', contents: 'DM', attachments: [] }])))

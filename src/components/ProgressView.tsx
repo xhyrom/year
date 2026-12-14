@@ -8,7 +8,9 @@ export function ProgressView({ progress, onCancel }: Props) {
     ? 'Reading your profile and mapping channels'
     : progress.stage === 'messages'
       ? `Reading your signals · ${progress.current}/${progress.total}`
-      : 'Tuning the final frequency'
+      : progress.stage === 'activity'
+        ? 'Reading activity'
+        : 'Tuning the final frequency'
   const value = progress.total ? Math.round(progress.current / progress.total * 100) : 5
   return (
     <main className="progress-view">

@@ -2,6 +2,7 @@ import { dmNameFromIndex } from '../domain/people'
 import { createStatsAccumulator } from '../domain/statistics'
 import type { StatsAccumulator } from '../domain/statistics'
 import type { AnalysisResult, ChannelMeta, Profile, RewindMessage } from '../domain/rewind'
+import { readActivityStream } from './activityEvents'
 import { parseMessagesCsv } from './csvMessages'
 import { locatePackage, parseJsonText } from './locate'
 import { PackageError } from './packageTypes'
@@ -175,6 +176,16 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
   }
 
   if (accumulators.size === 0) throw new PackageError('EMPTY_PACKAGE')
+
+  const shardEntries = layout.activity.shards.flatMap((path) => { const entry = locate(path); return entry ? [entry] : [] })
+  if (shardEntries.length > 0) {
+    const { invalid } = await readActivityStream(shardEntries, () => {}, onProgress)
+    for (const [type, count] of invalid) warnings.push(`${count} ${type} events could not be read.`)
+  }
+  if (layout.activity.ignoredFolders.length > 0) {
+    warnings.push(`Activity found in ${layout.activity.ignoredFolders.join(', ')}, which this version does not recognize.`)
+  }
+
   const yearOptions = [...accumulators.keys()].sort((a, b) => b - a)
   const years = Object.fromEntries(yearOptions.map((year) => [year, accumulators.get(year)!.finish({ firstYearByChannel, firstYearByGuild, personNames })]))
   onProgress?.({ stage: 'summary', current: 1, total: 1 })
