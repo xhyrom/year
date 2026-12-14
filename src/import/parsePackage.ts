@@ -2,6 +2,7 @@ import { createStatsAccumulator } from '../domain/statistics'
 import type { StatsAccumulator } from '../domain/statistics'
 import type { AnalysisResult, ChannelMeta, Profile, RewindMessage } from '../domain/rewind'
 import { parseMessagesCsv } from './csvMessages'
+import { locatePackage, parseJsonText } from './locate'
 import { PackageError } from './packageTypes'
 import type { PackageEntry, ProgressCallback, TranscriptMessage } from './packageTypes'
 
@@ -34,11 +35,11 @@ function normalizeMessage(value: unknown, index: number): TranscriptMessage {
 }
 
 function parseJson(value: string): unknown {
-  try { return JSON.parse(value) } catch { throw new PackageError('INVALID_PACKAGE') }
+  try { return parseJsonText(value) } catch { throw new PackageError('INVALID_PACKAGE') }
 }
 
 function parseOptionalJson(value: string, warnings: string[], label: string): unknown {
-  try { return JSON.parse(value) } catch {
+  try { return parseJsonText(value) } catch {
     warnings.push(`${label} could not be read; continuing without it.`)
     return null
   }
@@ -61,16 +62,16 @@ function avatarDataUrl(bytes: Uint8Array, path: string): string {
   return `data:${mime};base64,${btoa(binary)}`
 }
 
-function pathIds(path: string, file: 'channel' | 'messages'): RegExpMatchArray | null {
-  return path.match(new RegExp(`messages/c?(\\d+)/${file}\\.(?:json|csv)$`, 'i'))
-}
-
 export async function parsePackage(entries: PackageEntry[], onProgress?: ProgressCallback): Promise<AnalysisResult> {
   const uniqueEntries = [...new Map(entries.map((entry) => [entry.path.toLowerCase(), entry])).values()]
   const warnings: string[] = []
   onProgress?.({ stage: 'metadata', current: 0, total: uniqueEntries.length })
 
-  const userEntry = uniqueEntries.find((entry) => /account\/user\.json$/i.test(entry.path))
+  const byPath = new Map(uniqueEntries.map((entry) => [entry.path, entry]))
+  const layout = locatePackage(uniqueEntries.map((entry) => entry.path))
+  const locate = (path?: string): PackageEntry | undefined => (path ? byPath.get(path) : undefined)
+
+  const userEntry = locate(layout.user)
   const rawUser = userEntry ? asRecord(parseOptionalJson(await userEntry.text(), warnings, 'Profil')) : {}
   if (!userEntry) warnings.push('This package has no profile; using a neutral name.')
   const userList = Array.isArray(rawUser.users) ? rawUser.users : []
@@ -90,16 +91,15 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
     username: firstString(rawUser, ['username'], 'pouzivatel'),
     displayName: firstString(rawUser, ['global_name', 'display_name', 'username'], 'Discord user'),
   }
-  const avatarEntry = uniqueEntries.find((entry) => /account\/avatar\.(?:png|jpe?g|gif|webp)$/i.test(entry.path))
+  const avatarEntry = locate(layout.avatar)
   if (avatarEntry) profile.avatarDataUrl = avatarDataUrl(await avatarEntry.bytes(), avatarEntry.path)
 
-  const channelIndexEntry = uniqueEntries.find((entry) => /messages\/index\.json$/i.test(entry.path))
+  const channelIndexEntry = locate(layout.messagesIndex)
   const channelIndex = channelIndexEntry ? asRecord(parseOptionalJson(await channelIndexEntry.text(), warnings, 'Channel index')) : {}
   const channels = new Map<string, ChannelMeta>()
-  for (const entry of uniqueEntries) {
-    const match = pathIds(entry.path, 'channel')
-    if (!match) continue
-    const id = match[1]
+  for (const [id, files] of layout.channels) {
+    const entry = locate(files.channel)
+    if (!entry) continue
     const raw = asRecord(parseOptionalJson(await entry.text(), warnings, `Channel ${id}`))
     const guild = asRecord(raw.guild)
     const recipients = Array.isArray(raw.recipients) ? raw.recipients.map((item) => asString(isRecord(item) ? asRecord(item).id : item)).filter((item) => item && item !== ownId) : []
@@ -116,11 +116,12 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
   }
 
   const accumulators = new Map<number, StatsAccumulator>()
-  const transcripts = uniqueEntries.filter((entry) => pathIds(entry.path, 'messages'))
+  const transcripts = [...layout.channels].flatMap(([channelId, files]) => {
+    const entry = locate(files.transcript)
+    return entry ? [{ channelId, entry }] : []
+  })
   let completed = 0
-  for (const entry of transcripts) {
-    const channelId = pathIds(entry.path, 'messages')?.[1]
-    if (!channelId) continue
+  for (const { channelId, entry } of transcripts) {
     try {
       const text = await entry.text()
       const parsed: unknown[] = entry.path.toLowerCase().endsWith('.csv')

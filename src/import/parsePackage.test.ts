@@ -50,6 +50,20 @@ describe('parsePackage', () => {
     expect(JSON.stringify(result)).not.toContain('private@example.com')
   })
 
+  it('imports a localized, wrapped package like the English one and tolerates a BOM', async () => {
+    const english = await parsePackage(packageEntries('json'))
+    const rerooted = await Promise.all(packageEntries('json').map(async (item) => entry(
+      `Discord Data/${item.path.replace(/^Account\//, 'Cuenta/').replace(/^Messages\//, 'Mensajes/')}`,
+      await item.bytes(),
+    )))
+    const result = await parsePackage(rerooted)
+    expect(result.years[2025]).toEqual(english.years[2025])
+
+    const bom = packageEntries('json').filter((item) => !item.path.endsWith('c123/messages.json'))
+    bom.push(entry('Messages/c123/messages.json', `\uFEFF${JSON.stringify(messages)}`))
+    expect((await parsePackage(bom)).years[2025].messageCount).toBe(1)
+  })
+
   it('uses relationship names for DMs without network lookups', async () => {
     const entries = packageEntries('json')
     entries.push(entry('MESSAGES/C456/messages.json', JSON.stringify([{ id: '2', timestamp: '2025-02-01T12:00:00Z', contents: 'DM', attachments: [] }])))
