@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { createDemoAnalysis } from './demo'
 import { deriveArchetype } from './archetypes'
+import type { PeriodStats } from './rewind'
+
+// Mima only has a DM, so their score is the baseline the group chat has to beat.
+function demoMima(stats: PeriodStats) {
+  const dm = stats.topConversations.find((conversation) => conversation.label === 'Mima')!
+  return { dmMessages: dm.count, dmVoiceMinutes: 0, mentions: 0, score: dm.count }
+}
 
 describe('createDemoAnalysis', () => {
   it('offers deterministic, populated multi-year demo data without raw messages', () => {
@@ -19,7 +26,12 @@ describe('createDemoAnalysis', () => {
     const stats = createDemoAnalysis().years[2025]
     expect(stats.people.sidekick).toMatchObject({ label: 'Nico', dmMessages: 0 })
     expect(stats.people.sidekick!.groupMessages).toBeGreaterThan(0)
-    expect(stats.people.crews[0]).toMatchObject({ label: 'Weekend Crew', members: ['Mima', 'Nico', 'Sam'], topMention: 'Nico' })
+    expect(stats.people.crews[0]).toMatchObject({ label: 'Weekend Crew', members: ['Nico', 'Sam', 'Ari'], topMention: 'Nico' })
+    const { sidekick } = stats.people
+    const mima = demoMima(stats)
+    const withoutGroup = (person: { dmMessages: number; dmVoiceMinutes: number | null; mentions: number }) => person.dmMessages + (person.dmVoiceMinutes ?? 0) + 3 * person.mentions
+    expect(withoutGroup(sidekick!)).toBeLessThan(withoutGroup(mima))
+    expect(sidekick!.score).toBeGreaterThan(mima.score)
     expect(stats.habits.questionMessages).toBeGreaterThan(0)
     expect(stats.habits.topDomains.length).toBeGreaterThan(0)
     expect(stats.moments.firstMessage).not.toBeNull()
@@ -44,6 +56,7 @@ describe('createDemoAnalysis', () => {
     const { privateInsights } = createDemoAnalysis()
     const spend = [{ currency: 'EUR', amount: 59.88, count: 12 }]
     expect(privateInsights.years[2025].spend).toEqual(spend)
+    expect(privateInsights.years[2024].spend).toEqual([])
     expect(privateInsights.allTime.spend).toEqual(spend)
     expect(Object.values(privateInsights.ageSignals!).every((value) => value.includes('Demo'))).toBe(true)
     expect(privateInsights.adTraits!.every((trait) => trait.startsWith('Demo'))).toBe(true)

@@ -208,7 +208,7 @@ describe('Recap', () => {
     renderRecap({ stats: full })
     goToScene(full, 'habits')
     expect(screen.getByTestId('scene-habits')).toHaveTextContent('Questions')
-    expect(screen.getByTestId('scene-habits')).toHaveTextContent('143')
+    expect(screen.getByTestId('scene-habits')).toHaveTextContent(`${full.habits.mentionCount} mentions of people`)
     goToScene(full, 'moments')
     const moments = screen.getByTestId('scene-moments')
     expect(moments).toHaveTextContent('First message')

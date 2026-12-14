@@ -9,16 +9,17 @@ const profile: Profile = { id: 'demo-user', username: 'signal_seeker', displayNa
 const MIMA = '2001'
 const NICO = '2002'
 const SAM = '2003'
+const ARI = '2004'
 
 const channels = new Map<string, ChannelMeta>([
   ['night-radio', { id: 'night-radio', name: 'night-radio', guildId: 'night-fm', guildName: 'Night FM', type: 'guild', recipients: [] }],
   ['memes', { id: 'memes', name: 'meme-lab', guildId: 'night-fm', guildName: 'Night FM', type: 'guild', recipients: [] }],
   ['side-quests', { id: 'side-quests', name: 'side-quests', guildId: 'side-quest', guildName: 'Side Quest', type: 'guild', recipients: [] }],
   ['mima', { id: 'mima', type: 'dm', recipients: [MIMA], recipientNames: ['Mima'] }],
-  ['weekend', { id: 'weekend', name: 'Weekend Crew', type: 'group', recipients: [MIMA, NICO, SAM], recipientNames: ['Mima', 'Nico', 'Sam'] }],
+  ['weekend', { id: 'weekend', name: 'Weekend Crew', type: 'group', recipients: [NICO, SAM, ARI], recipientNames: ['Nico', 'Sam', 'Ari'] }],
 ])
 
-const personNames = new Map([[MIMA, 'Mima'], [NICO, 'Nico'], [SAM, 'Sam']])
+const personNames = new Map([[MIMA, 'Mima'], [NICO, 'Nico'], [SAM, 'Sam'], [ARI, 'Ari']])
 const serverNames = new Map([['night-fm', 'Night FM'], ['side-quest', 'Side Quest']])
 const firstYearByChannel = new Map([['night-radio', 2024], ['memes', 2024], ['side-quests', 2025], ['mima', 2024], ['weekend', 2024]])
 const firstYearByGuild = new Map([['night-fm', 2024], ['side-quest', 2025]])
@@ -47,8 +48,8 @@ function demoMessages(year: number): RewindMessage[] {
     const hour = lateNight ? [23, 0, 1, 22][index % 4] : [10, 14, 18][index % 3]
     const day = (index * 11) % 350 + 1
     const channelId = channelIds[(index * 3) % channelIds.length]
-    // Nico lives only in the group chat and is pinged there often, which makes them the sidekick.
-    const ping = channelId === 'weekend' && weekendSeen++ % 2 === 0 ? `<@${NICO}> ` : ''
+    // Nico lives only in the group chat; its messages and voice time, not pings, make them the sidekick.
+    const ping = channelId === 'weekend' && weekendSeen++ % 10 === 0 ? `<@${NICO}> ` : ''
     return {
       id: `demo-${year}-${index}`,
       timestamp: new Date(year, 0, day, hour, index % 60).toISOString(),
