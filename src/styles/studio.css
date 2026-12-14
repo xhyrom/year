@@ -27,6 +27,8 @@
 .icon-frequency::before { width: 3px; height: 20px; left: 5px; bottom: 4px; box-shadow: 6px -7px 0 currentColor, 12px 5px 0 currentColor, 18px -4px 0 currentColor; }
 .icon-orbit::before { width: 18px; height: 18px; border: 1px solid currentColor; background: transparent; border-radius: 50%; top: 5px; left: 3px; }.icon-orbit::after { width: 5px; height: 5px; border-radius: 50%; right: 1px; top: 2px; }
 .icon-report::before { width: 17px; height: 2px; left: 4px; top: 6px; box-shadow: 0 6px 0 currentColor,0 12px 0 currentColor,0 18px 0 currentColor; }
+.icon-on-air::before { width: 7px; height: 7px; border-radius: 50%; left: 4px; top: 4px; background: var(--coral); }.icon-on-air::after { width: 17px; height: 2px; left: 4px; top: 15px; box-shadow: 0 5px 0 currentColor,0 10px 0 currentColor; }
+.icon-crew::before { width: 12px; height: 12px; border-radius: 50%; left: 6px; top: 9px; }.icon-crew::after { width: 4px; height: 4px; border-radius: 50%; left: 2px; top: 3px; box-shadow: 16px 0 0 currentColor, 0 22px 0 currentColor, 16px 22px 0 currentColor; }
 .format-options { display: flex; gap: .35rem; flex-wrap: wrap; }
 .format-options button { border: 1px solid var(--line); background: transparent; padding: .55rem .7rem; border-radius: 999px; font-size: .67rem; }
 .format-options button[aria-pressed='true'] { background: var(--ink); color: var(--ice); border-color: var(--ink); }

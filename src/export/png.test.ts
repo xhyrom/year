@@ -21,6 +21,16 @@ beforeEach(() => {
     expect(toBlob).toHaveBeenCalledWith(element, expect.objectContaining({ width: 1080, height: 1920, canvasWidth: 1080, canvasHeight: 1920, pixelRatio: 1 }))
   })
 
+  it.each([
+    ['on-air', 'story', 1080, 1920], ['on-air', 'portrait', 1080, 1350], ['on-air', 'square', 1080, 1080],
+    ['crew', 'story', 1080, 1920], ['crew', 'portrait', 1080, 1350], ['crew', 'square', 1080, 1080],
+  ] as const)('renders the %s card as %s at exactly %i × %i', async (template, format, width, height) => {
+    vi.mocked(toBlob).mockResolvedValue(new Blob(['png']))
+    const element = document.createElement('div')
+    await exportCardPng(element, { ...options, template, format })
+    expect(toBlob).toHaveBeenCalledWith(element, expect.objectContaining({ width, height, canvasWidth: width, canvasHeight: height, pixelRatio: 1 }))
+  })
+
   it('surfaces an empty renderer result as an actionable failure', async () => {
     vi.mocked(toBlob).mockResolvedValue(null)
     await expect(exportCardPng(document.createElement('div'), options)).rejects.toThrow('could not be rendered')

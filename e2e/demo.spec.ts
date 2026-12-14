@@ -8,6 +8,7 @@ const templates = [
   ['Design Frequency', 'frequency'],
   ['Design Orbit', 'orbit'],
   ['Design Field Report', 'report'],
+  ['Design Crew', 'crew'],
 ] as const
 
 async function discordFixture(): Promise<Buffer> {
@@ -78,16 +79,19 @@ test('complete offline demo journey exports a truthful PNG and desktop artwork',
   const reportMetrics = await page.getByTestId('preview-card').getByTestId('card-artwork').evaluate((card) => ({ clientHeight: card.clientHeight, scrollHeight: card.scrollHeight }))
   expect(reportMetrics.scrollHeight).toBeLessThanOrEqual(reportMetrics.clientHeight)
   await page.getByTestId('preview-card').screenshot({ path: 'artifacts/card-report-square.png', animations: 'disabled' })
+  await page.getByRole('button', { name: 'Design Crew' }).click()
+  const crewMetrics = await page.getByTestId('preview-card').getByTestId('card-artwork').evaluate((card) => ({ clientHeight: card.clientHeight, scrollHeight: card.scrollHeight }))
+  expect(crewMetrics.scrollHeight).toBeLessThanOrEqual(crewMetrics.clientHeight)
   await page.getByRole('button', { name: 'Story 9:16' }).click()
   const zipWait = page.waitForEvent('download')
-  await page.getByRole('button', { name: /Download all 4 cards/ }).click()
+  await page.getByRole('button', { name: /Download all 5 cards/ }).click()
   const zipDownload = await zipWait
   expect(zipDownload.suggestedFilename()).toBe('rewind-2025-story-cards.zip')
   const zipBuffer = await readFile((await zipDownload.path())!)
   const zipBytes = zipBuffer.buffer.slice(zipBuffer.byteOffset, zipBuffer.byteOffset + zipBuffer.byteLength) as ArrayBuffer
   const zipReader = new ZipReader(new BlobReader(new Blob([zipBytes], { type: 'application/zip' })))
   const zipEntries = await zipReader.getEntries()
-  expect(zipEntries.map((entry) => entry.filename)).toEqual(['rewind-2025-portrait-story.png', 'rewind-2025-frequency-story.png', 'rewind-2025-orbit-story.png', 'rewind-2025-report-story.png'])
+  expect(zipEntries.map((entry) => entry.filename)).toEqual(['rewind-2025-portrait-story.png', 'rewind-2025-frequency-story.png', 'rewind-2025-orbit-story.png', 'rewind-2025-report-story.png', 'rewind-2025-crew-story.png'])
   await zipReader.close()
   await page.screenshot({ path: 'artifacts/desktop-studio.png', fullPage: true, animations: 'disabled' })
   expect(externalRequests).toEqual([])

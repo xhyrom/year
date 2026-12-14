@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { ArchetypeResult, CardFormat, CardTemplateId, PeriodStats } from '../../domain/rewind'
 import type { MascotConfig } from '../../domain/mascot'
-import { CARD_DIMENSIONS, CARD_PALETTES, cardFileName } from '../../export/cardOptions'
+import { CARD_DIMENSIONS, CARD_PALETTES, availableTemplates, cardFileName } from '../../export/cardOptions'
 import type { CardOptions, StudioPalette } from '../../export/cardOptions'
 import { downloadBlob, exportCardPng } from '../../export/png'
 import { exportCardsZip } from '../../export/zip'
@@ -15,21 +15,25 @@ const templates: Array<{ id: CardTemplateId; name: string; description: string }
   { id: 'frequency', name: 'Frequency', description: 'your 24 hours' },
   { id: 'orbit', name: 'Orbit', description: 'community map' },
   { id: 'report', name: 'Field Report', description: 'numbers, no filler' },
+  { id: 'on-air', name: 'On air', description: 'your voice schedule' },
+  { id: 'crew', name: 'Crew', description: 'sidekick & top group' },
 ]
 const formats: Array<{ id: CardFormat; label: string }> = [{ id: 'story', label: 'Story 9:16' }, { id: 'portrait', label: 'Post 4:5' }, { id: 'square', label: 'Square 1:1' }]
 const palettes: StudioPalette[] = ['cobalt', 'paper', 'butter', 'coral']
-const templateIds = templates.map((template) => template.id)
 
 interface Props { stats: PeriodStats; archetype: ArchetypeResult; mascot: MascotConfig; onBack: () => void; onOpenPrivate?: () => void }
 
 export function CardStudio({ stats, archetype, mascot, onBack, onOpenPrivate }: Props) {
-  const [options, setOptions] = useState<CardOptions>({ template: 'portrait', format: 'story', palette: 'cobalt', showNames: false, avatar: mascot })
+  const [chosen, setChosen] = useState<CardOptions>({ template: 'portrait', format: 'story', palette: 'cobalt', showNames: false, avatar: mascot })
+  const templateIds = availableTemplates(stats)
+  const offered = templates.filter((template) => templateIds.includes(template.id))
+  const options: CardOptions = templateIds.includes(chosen.template) ? chosen : { ...chosen, template: 'portrait' }
   const [busy, setBusy] = useState<'single' | 'all' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [availableWidth, setAvailableWidth] = useState(520)
   const viewport = useRef<HTMLDivElement>(null)
   const exportRefs = useRef<Partial<Record<CardTemplateId, HTMLDivElement | null>>>({})
-  const update = <K extends keyof CardOptions>(key: K, value: CardOptions[K]) => setOptions((current) => ({ ...current, [key]: value }))
+  const update = <K extends keyof CardOptions>(key: K, value: CardOptions[K]) => setChosen((current) => ({ ...current, [key]: value }))
 
   useEffect(() => {
     if (!viewport.current || typeof ResizeObserver === 'undefined') return
@@ -76,14 +80,14 @@ export function CardStudio({ stats, archetype, mascot, onBack, onOpenPrivate }: 
       </section>
       <aside className="studio-controls">
         <div className="studio-controls-heading"><span className="wordmark"><span>re</span><i>/</i>wind</span><h1>Create your own proof of the year.</h1><p>Choose a composition, tune the colors and download a crisp card. Everything happens here, not on a server.</p></div>
-        <fieldset className="studio-group"><legend>Composition</legend><div className="template-options">{templates.map((template) => <button key={template.id} type="button" aria-label={`Design ${template.name}`} aria-pressed={options.template === template.id} onClick={() => update('template', template.id)}><span className={`template-icon icon-${template.id}`} /><span><strong>{template.name}</strong><small>{template.description}</small></span>{options.template === template.id && <Check size={15} aria-hidden="true" />}</button>)}</div></fieldset>
+        <fieldset className="studio-group"><legend>Composition</legend><div className="template-options">{offered.map((template) => <button key={template.id} type="button" aria-label={`Design ${template.name}`} aria-pressed={options.template === template.id} onClick={() => update('template', template.id)}><span className={`template-icon icon-${template.id}`} /><span><strong>{template.name}</strong><small>{template.description}</small></span>{options.template === template.id && <Check size={15} aria-hidden="true" />}</button>)}</div></fieldset>
         <fieldset className="studio-group"><legend>Format</legend><div className="format-options">{formats.map((format) => <button key={format.id} type="button" aria-pressed={options.format === format.id} onClick={() => update('format', format.id)}>{format.label}</button>)}</div></fieldset>
         <fieldset className="studio-group"><legend>Palette</legend><div className="studio-palettes">{palettes.map((palette) => <button key={palette} type="button" aria-label={`Theme ${palette}`} aria-pressed={options.palette === palette} style={{ '--studio-swatch': CARD_PALETTES[palette].background } as CSSProperties} onClick={() => update('palette', palette)}>{options.palette === palette && <Check size={15} />}</button>)}</div></fieldset>
         <label className="privacy-toggle"><input type="checkbox" checked={options.showNames} onChange={(event) => update('showNames', event.target.checked)} /><span className="toggle-track"><i /></span><Users size={18} aria-hidden="true" /><span><strong>Show server names</strong><small>Off means neutral labels in every export.</small></span></label>
         <div className="local-export-note"><LockKeyhole size={16} aria-hidden="true" /><span>Exports contain no accounts, emails or message content.</span></div>
         {error && <p className="studio-error" role="alert">{error}</p>}
         <button className="button button-primary studio-download" type="button" disabled={busy !== null} onClick={downloadCurrent}>{busy === 'single' ? <LoaderCircle className="spin" size={19} /> : <Download size={19} />}Download PNG</button>
-        <button className="button button-quiet studio-download-all" type="button" disabled={busy !== null} onClick={downloadAll}>{busy === 'all' ? <LoaderCircle className="spin" size={18} /> : <PackageOpen size={18} />}<Images size={16} aria-hidden="true" />Download all 4 cards</button>
+        <button className="button button-quiet studio-download-all" type="button" disabled={busy !== null} onClick={downloadAll}>{busy === 'all' ? <LoaderCircle className="spin" size={18} /> : <PackageOpen size={18} />}<Images size={16} aria-hidden="true" />Download all {templateIds.length} cards</button>
       </aside>
     </main>
     <div className="export-offscreen">{templateIds.map((template) => <ExportSurface key={template} id={`export-card-${template}`} format={options.format} ref={(element) => { exportRefs.current[template] = element }}><CardArtwork stats={stats} archetype={archetype} options={{ ...options, template }} /></ExportSurface>)}</div>

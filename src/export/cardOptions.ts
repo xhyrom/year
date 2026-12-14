@@ -1,4 +1,4 @@
-import type { CardFormat, CardTemplateId, PeriodStats } from '../domain/rewind'
+import type { CardFormat, CardTemplateId, MomentPlace, PeriodStats, RankedEmoji } from '../domain/rewind'
 import type { MascotConfig } from '../domain/mascot'
 
 export type StudioPalette = 'cobalt' | 'paper' | 'butter' | 'coral'
@@ -28,6 +28,17 @@ export function cardFileName(template: CardTemplateId, format: CardFormat, year:
   return `rewind-${year}-${template}-${format}.png`
 }
 
+/** Compositions that have something true to show for this year, in picker order. */
+export function availableTemplates(stats: PeriodStats): CardTemplateId[] {
+  const templates: CardTemplateId[] = ['portrait', 'frequency', 'orbit', 'report']
+  if ((stats.activity?.voice?.minutes ?? 0) > 0) templates.push('on-air')
+  if (stats.people.sidekick || stats.people.crews.length > 0) templates.push('crew')
+  return templates
+}
+
+const neutralEmoji = (item: RankedEmoji, index: number): RankedEmoji => item.custom ? { ...item, label: `custom ${index + 1}`, value: `custom-${index}` } : item
+const somewhere = (moment: MomentPlace | null): MomentPlace | null => moment && { ...moment, placeId: 'somewhere', placeLabel: 'Somewhere' }
+
 export function presentableStats(stats: PeriodStats, showNames: boolean): PeriodStats {
   if (showNames) return stats
   return {
@@ -40,6 +51,26 @@ export function presentableStats(stats: PeriodStats, showNames: boolean): Period
       guildName: undefined,
       label: item.kind === 'dm' ? `Contact ${index + 1}` : item.kind === 'group' ? `Group ${index + 1}` : item.kind === 'guild' ? `Channel ${index + 1}` : `Conversation ${index + 1}`,
     })),
-    topEmojis: stats.topEmojis.map((item, index) => item.custom ? { ...item, label: `custom ${index + 1}`, value: `custom-${index}` } : item),
+    topEmojis: stats.topEmojis.map(neutralEmoji),
+    moments: { ...stats.moments, firstMessage: somewhere(stats.moments.firstMessage), lastMessage: somewhere(stats.moments.lastMessage) },
+    people: {
+      ...stats.people,
+      sidekick: stats.people.sidekick && { ...stats.people.sidekick, id: 'sidekick', label: 'Your sidekick' },
+      crews: stats.people.crews.map((crew, index) => ({
+        ...crew,
+        id: `crew-${index}`,
+        label: `Crew ${index + 1}`,
+        members: crew.members.map((_, member) => `Member ${member + 1}`),
+        topMention: crew.topMention === null ? null : 'Member',
+      })),
+    },
+    activity: stats.activity && {
+      ...stats.activity,
+      voice: stats.activity.voice && {
+        ...stats.activity.voice,
+        topPlaces: stats.activity.voice.topPlaces.map((place, index) => ({ ...place, id: `place-${index}`, label: `Place ${index + 1}`, guildName: undefined })),
+      },
+      reactions: stats.activity.reactions && { ...stats.activity.reactions, top: stats.activity.reactions.top.map(neutralEmoji) },
+    },
   }
 }

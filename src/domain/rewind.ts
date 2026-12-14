@@ -178,4 +178,4 @@ export interface ArchetypeResult {
 }
 
 export type CardFormat = 'story' | 'portrait' | 'square'
-export type CardTemplateId = 'portrait' | 'frequency' | 'orbit' | 'report'
+export type CardTemplateId = 'portrait' | 'frequency' | 'orbit' | 'report' | 'on-air' | 'crew'
