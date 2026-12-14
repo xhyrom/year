@@ -1,3 +1,4 @@
+import { dmNameFromIndex } from '../domain/people'
 import { createStatsAccumulator } from '../domain/statistics'
 import type { StatsAccumulator } from '../domain/statistics'
 import type { AnalysisResult, ChannelMeta, Profile, RewindMessage } from '../domain/rewind'
@@ -115,6 +116,14 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
     })
   }
 
+  const personNames = new Map(relationshipNames)
+  for (const channel of channels.values()) {
+    if (channel.type !== 'dm' || channel.recipients.length !== 1 || personNames.has(channel.recipients[0])) continue
+    const label = firstString(channelIndex, [`c${channel.id}`, channel.id])
+    const name = label ? dmNameFromIndex(label) : null
+    if (name) personNames.set(channel.recipients[0], name)
+  }
+
   const accumulators = new Map<number, StatsAccumulator>()
   const transcripts = [...layout.channels].flatMap(([channelId, files]) => {
     const entry = locate(files.transcript)
@@ -167,7 +176,7 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
 
   if (accumulators.size === 0) throw new PackageError('EMPTY_PACKAGE')
   const yearOptions = [...accumulators.keys()].sort((a, b) => b - a)
-  const years = Object.fromEntries(yearOptions.map((year) => [year, accumulators.get(year)!.finish({ firstYearByChannel, firstYearByGuild })]))
+  const years = Object.fromEntries(yearOptions.map((year) => [year, accumulators.get(year)!.finish({ firstYearByChannel, firstYearByGuild, personNames })]))
   onProgress?.({ stage: 'summary', current: 1, total: 1 })
   return { profile, years, yearOptions, warnings, source: 'package' }
 }

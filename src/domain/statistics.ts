@@ -1,4 +1,5 @@
 import { messageSignals } from './habits'
+import { buildPeople } from './people'
 import type {
   ChannelMeta,
   HabitStats,
@@ -116,6 +117,11 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
   }
   const domains = new Map<string, number>()
   const hourSlots = new Map<string, number>()
+  const seenChannels = new Map<string, ChannelMeta>()
+  const messagesByChannel = new Map<string, number>()
+  const mentionsByUser = new Map<string, number>()
+  const groupMentions = new Map<string, Map<string, number>>()
+  const groupHourly = new Map<string, number[]>()
   const kindCounts = { guild: 0, dm: 0, group: 0 }
   let first: { time: number; place: MomentPlace } | null = null
   let last: { time: number; place: MomentPlace } | null = null
@@ -144,6 +150,23 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
     if (signals.links.some((link) => link.gif)) habits.gifMessages += 1
     for (const link of signals.links) domains.set(link.domain, (domains.get(link.domain) ?? 0) + 1)
     habits.mentionCount += signals.mentions.length
+    const channel = suppliedChannel ?? channels?.get(message.channelId)
+    if (channel) seenChannels.set(message.channelId, channel)
+    messagesByChannel.set(message.channelId, (messagesByChannel.get(message.channelId) ?? 0) + 1)
+    for (const mentioned of signals.mentions) {
+      if (mentioned === profile.id) continue
+      mentionsByUser.set(mentioned, (mentionsByUser.get(mentioned) ?? 0) + 1)
+      if (channel?.type === 'group') {
+        const inGroup = groupMentions.get(message.channelId) ?? new Map<string, number>()
+        inGroup.set(mentioned, (inGroup.get(mentioned) ?? 0) + 1)
+        groupMentions.set(message.channelId, inGroup)
+      }
+    }
+    if (channel?.type === 'group') {
+      const hours = groupHourly.get(message.channelId) ?? Array.from({ length: 24 }, () => 0)
+      hours[date.getHours()] += 1
+      groupHourly.set(message.channelId, hours)
+    }
     habits.everyoneMentions += signals.everyone
     const slot = `${key}|${String(date.getHours()).padStart(2, '0')}`
     hourSlots.set(slot, (hourSlots.get(slot) ?? 0) + 1)
@@ -152,7 +175,6 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
     if (message.attachments.length > 0) messagesWithAttachments += 1
     findEmoji(contents, emoji)
 
-    const channel = suppliedChannel ?? channels?.get(message.channelId)
     if (channel?.type === 'dm' || channel?.type === 'group') dmCount += 1
     if (channel?.type === 'guild' || channel?.type === 'dm' || channel?.type === 'group') kindCounts[channel.type] += 1
     const conversation = conversations.get(message.channelId) ?? {
@@ -230,11 +252,17 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
         newConversations,
         newServers,
       },
-      people: {
-        sidekick: null,
-        crews: [],
+      people: buildPeople({
+        channels: seenChannels,
+        personNames: context?.personNames ?? new Map(),
+        messagesByChannel,
+        mentionsByUser,
+        groupMentions,
+        groupHourly,
+        voiceMinutesByChannel: (context?.activity as { voiceMinutesByChannel?: Map<string, number> } | undefined)?.voiceMinutesByChannel ?? null,
+        messageCount,
         split: { servers: share(kindCounts.guild), dms: share(kindCounts.dm), groups: share(kindCounts.group) },
-      },
+      }),
       activity: null,
     }
   }

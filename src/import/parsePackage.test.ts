@@ -71,6 +71,16 @@ describe('parsePackage', () => {
     expect(result.years[2025].topConversations.find((item) => item.id === '456')).toMatchObject({ id: '456', label: 'Mima', kind: 'dm' })
   })
 
+  it('names the sidekick from the messages index when the DM partner is not a friend', async () => {
+    const result = await parsePackage([
+      entry('Account/user.json', JSON.stringify({ id: 'me', username: 'tester' })),
+      entry('Messages/index.json', JSON.stringify({ c789: 'Direct Message with sam#0' })),
+      entry('Messages/c789/channel.json', JSON.stringify({ id: '789', type: 1, recipients: ['me', 'stranger'] })),
+      entry('Messages/c789/messages.json', JSON.stringify([{ id: '1', timestamp: '2025-02-01T12:00:00Z', contents: 'hi', attachments: [] }])),
+    ])
+    expect(result.years[2025].people.sidekick).toMatchObject({ id: 'stranger', label: 'sam', dmMessages: 1 })
+  })
+
   it('accepts mixed-case paths and JSON keys and keeps only valid years', async () => {
     const result = await parsePackage([
       entry('messages/C777/channel.json', JSON.stringify({ id: '777', type: 0, name: 'random', guild: { id: 'g2', name: 'Other' } })),
