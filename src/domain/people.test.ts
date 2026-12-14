@@ -39,6 +39,15 @@ describe('buildPeople', () => {
     expect(people.split).toEqual(split)
   })
 
+  it('keeps a crew that has voice minutes but no messages', () => {
+    const people = buildPeople(input({
+      channels: new Map([['g1', group('g1', ['a', 'b'], 'Voice Crew')], ['g2', group('g2', ['c'], 'Silent')]]),
+      voiceMinutesByChannel: new Map([['g1', 45]]),
+    }))
+    expect(people.crews).toHaveLength(1)
+    expect(people.crews[0]).toMatchObject({ id: 'g1', messages: 0, share: 0, voiceMinutes: 45, busiestHour: null })
+  })
+
   it('lets a group-only friend win', () => {
     const people = buildPeople(input({
       channels: new Map([['d1', dm('d1', 'mima')], ['g1', group('g1', ['nico', 'x'])]]),

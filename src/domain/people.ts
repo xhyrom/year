@@ -79,7 +79,7 @@ export function buildPeople(input: PeopleInput): PeopleStats {
   for (const [channelId, channel] of channels) {
     if (channel.type !== 'group') continue
     const messages = messagesByChannel.get(channelId) ?? 0
-    if (messages <= 0) continue
+    if (messages + voiceOf(channelId) <= 0) continue
     const members = channel.recipients.map((id, index) => personNames.get(id) ?? `Member ${index + 1}`)
     const mentions = [...(input.groupMentions.get(channelId) ?? [])].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]
     const hours = input.groupHourly.get(channelId)

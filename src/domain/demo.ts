@@ -44,5 +44,5 @@ function demoMessages(year: number): RewindMessage[] {
 export function createDemoAnalysis(): AnalysisResult {
   const yearOptions = [2025, 2024]
   const years = Object.fromEntries(yearOptions.map((year) => [year, aggregateMessages(demoMessages(year), channels, profile, year)]))
-  return { profile, years, yearOptions, warnings: [], source: 'demo' }
+  return { profile, years, yearOptions, warnings: [], source: 'demo', activityStream: null }
 }

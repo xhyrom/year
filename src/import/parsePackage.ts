@@ -1,3 +1,5 @@
+import { createActivityAccumulator } from '../domain/activityStats'
+import type { ActivityAccumulator } from '../domain/activityStats'
 import { dmNameFromIndex } from '../domain/people'
 import { createStatsAccumulator } from '../domain/statistics'
 import type { StatsAccumulator } from '../domain/statistics'
@@ -175,21 +177,52 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
     onProgress?.({ stage: 'messages', current: completed, total: transcripts.length })
   }
 
-  if (accumulators.size === 0) throw new PackageError('EMPTY_PACKAGE')
+  const serverNames = new Map<string, string>()
+  let serversNow: number | null = null
+  const serversEntry = locate(layout.serversIndex)
+  if (serversEntry) {
+    const index = parseOptionalJson(await serversEntry.text(), warnings, 'Server index')
+    if (isRecord(index) && !Array.isArray(index)) {
+      const record = asRecord(index)
+      serversNow = Object.keys(record).length
+      for (const [id, name] of Object.entries(record)) if (typeof name === 'string' && name) serverNames.set(id, name)
+    }
+  }
+  for (const path of layout.guilds) {
+    const entry = locate(path)
+    if (!entry) continue
+    const guild = asRecord(parseOptionalJson(await entry.text(), warnings, 'Server file'))
+    const id = firstString(guild, ['id'])
+    const name = firstString(guild, ['name'])
+    if (id && name && !serverNames.has(id)) serverNames.set(id, name)
+  }
 
   const shardEntries = layout.activity.shards.flatMap((path) => { const entry = locate(path); return entry ? [entry] : [] })
+  let activity: ActivityAccumulator | null = null
   if (shardEntries.length > 0) {
-    const { invalid } = await readActivityStream(shardEntries, () => {}, onProgress)
-    for (const [type, count] of invalid) warnings.push(`${count} ${type} events could not be read.`)
+    const seenTypes = new Set<string>()
+    const candidate = createActivityAccumulator({ seenTypes, channels, serverNames, serversNow })
+    try {
+      const read = await readActivityStream(shardEntries, (event) => candidate.add(event), onProgress)
+      for (const type of read.seenTypes) seenTypes.add(type)
+      for (const [type, count] of read.invalid) warnings.push(`${count} ${type} events could not be read.`)
+      activity = candidate
+    } catch {
+      warnings.push('Activity data could not be read; the recap continues without it.')
+    }
   }
   if (layout.activity.ignoredFolders.length > 0) {
     warnings.push(`Activity found in ${layout.activity.ignoredFolders.join(', ')}, which this version does not recognize.`)
   }
 
-  const yearOptions = [...accumulators.keys()].sort((a, b) => b - a)
-  const years = Object.fromEntries(yearOptions.map((year) => [year, accumulators.get(year)!.finish({ firstYearByChannel, firstYearByGuild, personNames })]))
+  const yearOptions = [...new Set([...accumulators.keys(), ...(activity?.years() ?? [])])].sort((a, b) => b - a)
+  if (yearOptions.length === 0) throw new PackageError('EMPTY_PACKAGE')
+  const years = Object.fromEntries(yearOptions.map((year) => {
+    const accumulator = accumulators.get(year) ?? createStatsAccumulator(profile, year)
+    return [year, accumulator.finish({ firstYearByChannel, firstYearByGuild, personNames, channels, activity: activity?.finishYear(year) ?? null })]
+  }))
   onProgress?.({ stage: 'summary', current: 1, total: 1 })
-  return { profile, years, yearOptions, warnings, source: 'package' }
+  return { profile, years, yearOptions, warnings, source: 'package', activityStream: activity ? layout.activity.stream : null }
 }
 
 function isRecord(value: unknown): boolean {

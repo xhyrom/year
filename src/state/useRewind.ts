@@ -12,7 +12,7 @@ export type AppPhase = 'landing' | 'importing' | 'recap' | 'studio'
 const importMessages: Record<string, string> = {
   INVALID_ZIP: 'The ZIP could not be read. Download your Discord Data Package again and choose an undamaged file.',
   INVALID_PACKAGE: 'This package has an unreadable structure. Use the original export from Discord settings, not a modified ZIP.',
-  EMPTY_PACKAGE: 'No valid sent messages were found in this package. Request a new export with messages included.',
+  EMPTY_PACKAGE: 'No sent messages or activity were found in this package. Request a new export with messages included.',
   UNKNOWN: 'The import failed. Try again or explore the demo first.',
 }
 

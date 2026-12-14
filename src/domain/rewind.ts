@@ -87,6 +87,11 @@ export interface ActivityStats {
   community: { serversJoined: number | null; slashCommands: number | null; messagesEdited: number | null; serversNow: number | null }
 }
 
+export interface PrivateCounters {
+  notificationClicks: number | null; appCrashes: number | null; logins: number | null; captchas: number | null
+  emailsOpened: number | null; nitroUpsells: number | null; messagesReported: number | null
+}
+
 export interface PeriodStats {
   year: number
   profile: Profile
@@ -125,6 +130,7 @@ export interface AnalysisResult {
   yearOptions: number[]
   warnings: string[]
   source: 'demo' | 'package'
+  activityStream: 'analytics' | 'reporting' | null
 }
 
 export interface Achievement {

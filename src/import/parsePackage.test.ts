@@ -80,6 +80,74 @@ describe('parsePackage', () => {
     expect(progress).toContain('activity')
   })
 
+  const shard = (folder: string, lines: string[]) => entry(`${folder}/events-2025-00000-of-00001.json`, lines.join('\n'))
+  const noTranscripts = () => packageEntries('json').filter((item) => !item.path.includes('/messages.'))
+
+  it('imports a package with analytics but no transcripts as an activity-only year', async () => {
+    const result = await parsePackage([
+      ...noTranscripts(),
+      entry('Servers/index.json', JSON.stringify({ g1: 'Night FM', g2: 'Side Quest' })),
+      entry('Servers/1234567890123456/guild.json', JSON.stringify({ id: '1234567890123456', name: 'Guild File' })),
+      shard('Activity/analytics', [
+        '{"event_type":"join_voice_channel","timestamp":"2024-03-01T10:00:00.000Z","channel_id":"456"}',
+        '{"event_type":"leave_voice_channel","timestamp":"2024-03-01T10:30:00.000Z","channel_id":"456"}',
+        '{"event_type":"app_opened","timestamp":"2023-03-01T10:00:00.000Z"}',
+      ]),
+    ])
+    expect(result.yearOptions).toEqual([2024, 2023])
+    expect(result.activityStream).toBe('analytics')
+    expect(result.years[2024].messageCount).toBe(0)
+    expect(result.years[2024].activity?.voice?.minutes).toBe(30)
+    expect(result.years[2024].activity?.community.serversNow).toBe(2)
+    expect(result.years[2024].people.sidekick).toMatchObject({ id: 'friend', dmMessages: 0, dmVoiceMinutes: 30 })
+  })
+
+  it('still rejects a package with neither messages nor activity', async () => {
+    await expect(parsePackage([...noTranscripts(), shard('Activity/analytics', ['{"event_type":"unrelated","timestamp":"2025-01-01T00:00:00Z"}'])])).rejects.toMatchObject({ code: 'EMPTY_PACKAGE' })
+  })
+
+  it('reports unknown rather than zero for event types a reporting stream lacks', async () => {
+    const result = await parsePackage([
+      ...packageEntries('json'),
+      shard('Activity/reporting', ['{"event_type":"app_opened","timestamp":"2025-01-01T12:00:00.000Z"}']),
+    ])
+    expect(result.activityStream).toBe('reporting')
+    expect(result.years[2025].activity?.community.messagesEdited).toBeNull()
+    expect(result.years[2025].activity?.app.opens).toBe(1)
+    expect(result.years[2025].activity?.voice).toBeNull()
+  })
+
+  it('has no activity stats without an activity stream', async () => {
+    const result = await parsePackage(packageEntries('json'))
+    expect(result.activityStream).toBeNull()
+    expect(result.years[2025].activity).toBeNull()
+  })
+
+  it('continues without activity when reading the stream fails', async () => {
+    const broken: PackageEntry = {
+      ...entry('Activity/analytics/events-2025-00000-of-00001.json', ''),
+      stream: async () => { throw new Error('boom') },
+    }
+    const result = await parsePackage([...packageEntries('json'), broken])
+    expect(result.warnings).toContain('Activity data could not be read; the recap continues without it.')
+    expect(result.activityStream).toBeNull()
+    expect(result.years[2025].activity).toBeNull()
+    expect(result.years[2025].messageCount).toBe(1)
+  })
+
+  it('uses guild files as server names when the index has none', async () => {
+    const result = await parsePackage([
+      ...noTranscripts(),
+      entry('Servers/1234567890123456/guild.json', JSON.stringify({ id: '1234567890123456', name: 'Guild File' })),
+      shard('Activity/analytics', [
+        '{"event_type":"join_voice_channel","timestamp":"2025-03-01T10:00:00.000Z","channel_id":"v1","guild_id":"1234567890123456"}',
+        '{"event_type":"leave_voice_channel","timestamp":"2025-03-01T10:30:00.000Z","channel_id":"v1","guild_id":"1234567890123456"}',
+      ]),
+    ])
+    expect(result.years[2025].activity?.voice?.topPlaces[0]).toMatchObject({ label: 'Guild File' })
+    expect(result.years[2025].activity?.community.serversNow).toBeNull()
+  })
+
   it('uses relationship names for DMs without network lookups', async () => {
     const entries = packageEntries('json')
     entries.push(entry('MESSAGES/C456/messages.json', JSON.stringify([{ id: '2', timestamp: '2025-02-01T12:00:00Z', contents: 'DM', attachments: [] }])))

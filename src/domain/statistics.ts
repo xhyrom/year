@@ -1,3 +1,4 @@
+import type { ActivityYear } from './activityStats'
 import { messageSignals } from './habits'
 import { buildPeople } from './people'
 import type {
@@ -39,7 +40,7 @@ function longestRun(days: Iterable<string>): number {
   return longest
 }
 
-function channelLabel(channel: ChannelMeta | undefined, channelId: string): string {
+export function channelLabel(channel: ChannelMeta | undefined, channelId: string): string {
   if (!channel) return `Channel • ${channelId.slice(-4)}`
   if (channel.type === 'guild') return `#${channel.name || channelId.slice(-4)}`
   if (channel.type === 'dm') return channel.recipientNames?.filter(Boolean).join(', ') || channel.name || 'Direct message'
@@ -70,7 +71,8 @@ export interface FinishContext {
   firstYearByChannel?: Map<string, number>
   firstYearByGuild?: Map<string, number>
   personNames?: Map<string, string>
-  activity?: unknown
+  channels?: Map<string, ChannelMeta>
+  activity?: ActivityYear | null
 }
 
 export interface StatsAccumulator {
@@ -217,6 +219,12 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
     const busiestMonthIndex = monthly.reduce((best, count, index) => count > monthly[best] ? index : best, 0)
     const topEmojis = [...emoji.values()].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value))
     const emojiCount = topEmojis.reduce((sum, item) => sum + item.count, 0)
+    const voiceMinutesByChannel = context?.activity?.voiceMinutesByChannel ?? null
+    const peopleChannels = new Map(seenChannels)
+    for (const channelId of voiceMinutesByChannel?.keys() ?? []) {
+      const channel = context?.channels?.get(channelId) ?? channels?.get(channelId)
+      if (channel && !peopleChannels.has(channelId)) peopleChannels.set(channelId, channel)
+    }
     return {
       year,
       profile,
@@ -253,17 +261,17 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
         newServers,
       },
       people: buildPeople({
-        channels: seenChannels,
+        channels: peopleChannels,
         personNames: context?.personNames ?? new Map(),
         messagesByChannel,
         mentionsByUser,
         groupMentions,
         groupHourly,
-        voiceMinutesByChannel: (context?.activity as { voiceMinutesByChannel?: Map<string, number> } | undefined)?.voiceMinutesByChannel ?? null,
+        voiceMinutesByChannel,
         messageCount,
         split: { servers: share(kindCounts.guild), dms: share(kindCounts.dm), groups: share(kindCounts.group) },
       }),
-      activity: null,
+      activity: context?.activity?.stats ?? null,
     }
   }
 
