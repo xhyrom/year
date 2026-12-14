@@ -120,6 +120,8 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
     const entry = locate(files.transcript)
     return entry ? [{ channelId, entry }] : []
   })
+  const firstYearByChannel = new Map<string, number>()
+  const firstYearByGuild = new Map<string, number>()
   let completed = 0
   for (const { channelId, entry } of transcripts) {
     try {
@@ -148,6 +150,9 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
           const fallbackName = firstString(channelIndex, [`c${channelId}`, channelId])
           channels.set(channelId, { id: channelId, name: fallbackName || undefined, type: 'unknown', recipients: [] })
         }
+        if (year < (firstYearByChannel.get(channelId) ?? Infinity)) firstYearByChannel.set(channelId, year)
+        const guildId = channels.get(channelId)?.guildId
+        if (guildId && year < (firstYearByGuild.get(guildId) ?? Infinity)) firstYearByGuild.set(guildId, year)
         const accumulator = accumulators.get(year) ?? createStatsAccumulator(profile, year)
         accumulator.add(message, channels.get(channelId))
         accumulators.set(year, accumulator)
@@ -162,7 +167,7 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
 
   if (accumulators.size === 0) throw new PackageError('EMPTY_PACKAGE')
   const yearOptions = [...accumulators.keys()].sort((a, b) => b - a)
-  const years = Object.fromEntries(yearOptions.map((year) => [year, accumulators.get(year)!.finish()]))
+  const years = Object.fromEntries(yearOptions.map((year) => [year, accumulators.get(year)!.finish({ firstYearByChannel, firstYearByGuild })]))
   onProgress?.({ stage: 'summary', current: 1, total: 1 })
   return { profile, years, yearOptions, warnings, source: 'package' }
 }

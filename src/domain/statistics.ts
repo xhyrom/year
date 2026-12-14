@@ -1,5 +1,8 @@
+import { messageSignals } from './habits'
 import type {
   ChannelMeta,
+  HabitStats,
+  MomentPlace,
   PeriodStats,
   Profile,
   RankedEmoji,
@@ -7,7 +10,7 @@ import type {
   RewindMessage,
 } from './rewind'
 
-const EMOJI_PATTERN = /\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*/gu
+const EMOJI_PATTERN = /\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*/gu
 const CUSTOM_EMOJI_PATTERN = /<a?:([A-Za-z0-9_]+):(\d+)>/g
 const WORD_PATTERN = /[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu
 
@@ -62,9 +65,34 @@ function findEmoji(contents: string, counts: Map<string, RankedEmoji>): void {
   }
 }
 
+export interface FinishContext {
+  firstYearByChannel?: Map<string, number>
+  firstYearByGuild?: Map<string, number>
+  personNames?: Map<string, string>
+  activity?: unknown
+}
+
 export interface StatsAccumulator {
   add: (message: RewindMessage, channel?: ChannelMeta) => void
-  finish: () => PeriodStats
+  finish: (context?: FinishContext) => PeriodStats
+}
+
+function lengthBucket(words: number): number {
+  if (words <= 1) return 0
+  if (words <= 5) return 1
+  if (words <= 20) return 2
+  if (words <= 50) return 3
+  return 4
+}
+
+function longestSilence(days: Iterable<string>): PeriodStats['moments']['longestSilence'] {
+  const ordered = [...new Set(days)].sort()
+  let best: PeriodStats['moments']['longestSilence'] = null
+  for (let index = 1; index < ordered.length; index += 1) {
+    const gap = dayOrdinal(ordered[index]) - dayOrdinal(ordered[index - 1]) - 1
+    if (gap > 0 && gap > (best?.days ?? 0)) best = { days: gap, lastActive: ordered[index - 1], comeback: ordered[index] }
+  }
+  return best
 }
 
 export function createStatsAccumulator(profile: Profile, year: number, channels?: Map<string, ChannelMeta>): StatsAccumulator {
@@ -82,6 +110,15 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
   let messagesWithAttachments = 0
   let dmCount = 0
   let nightCount = 0
+  const habits: HabitStats = {
+    questionMessages: 0, laughMessages: 0, capsMessages: 0, linkMessages: 0, gifMessages: 0, topDomains: [],
+    lengthBuckets: [0, 0, 0, 0, 0], longestMessageWords: 0, mentionCount: 0, everyoneMentions: 0,
+  }
+  const domains = new Map<string, number>()
+  const hourSlots = new Map<string, number>()
+  const kindCounts = { guild: 0, dm: 0, group: 0 }
+  let first: { time: number; place: MomentPlace } | null = null
+  let last: { time: number; place: MomentPlace } | null = null
 
   const add = (message: RewindMessage, suppliedChannel?: ChannelMeta) => {
     const date = new Date(message.timestamp)
@@ -95,7 +132,21 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
     if (date.getHours() >= 22 || date.getHours() < 6) nightCount += 1
 
     const contents = message.contents ?? ''
-    wordCount += contents.replace(CUSTOM_EMOJI_PATTERN, ' ').match(WORD_PATTERN)?.length ?? 0
+    const words = contents.replace(CUSTOM_EMOJI_PATTERN, ' ').match(WORD_PATTERN)?.length ?? 0
+    wordCount += words
+    if (words > 0) habits.lengthBuckets[lengthBucket(words)] += 1
+    habits.longestMessageWords = Math.max(habits.longestMessageWords, words)
+    const signals = messageSignals(contents)
+    if (signals.question) habits.questionMessages += 1
+    if (signals.laugh) habits.laughMessages += 1
+    if (signals.caps) habits.capsMessages += 1
+    if (signals.links.length > 0) habits.linkMessages += 1
+    if (signals.links.some((link) => link.gif)) habits.gifMessages += 1
+    for (const link of signals.links) domains.set(link.domain, (domains.get(link.domain) ?? 0) + 1)
+    habits.mentionCount += signals.mentions.length
+    habits.everyoneMentions += signals.everyone
+    const slot = `${key}|${date.getHours()}`
+    hourSlots.set(slot, (hourSlots.get(slot) ?? 0) + 1)
     characterCount += Array.from(contents).length
     attachmentCount += message.attachments.length
     if (message.attachments.length > 0) messagesWithAttachments += 1
@@ -103,6 +154,7 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
 
     const channel = suppliedChannel ?? channels?.get(message.channelId)
     if (channel?.type === 'dm' || channel?.type === 'group') dmCount += 1
+    if (channel?.type === 'guild' || channel?.type === 'dm' || channel?.type === 'group') kindCounts[channel.type] += 1
     const conversation = conversations.get(message.channelId) ?? {
       id: message.channelId,
       label: channelLabel(channel, message.channelId),
@@ -112,6 +164,10 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
     }
     conversation.count += 1
     conversations.set(message.channelId, conversation)
+    const time = date.getTime()
+    const place: MomentPlace = { timestamp: date.toISOString(), placeId: message.channelId, placeLabel: conversation.label, kind: conversation.kind ?? 'unknown' }
+    if (!first || time < first.time) first = { time, place }
+    if (!last || time >= last.time) last = { time, place }
 
     if (channel?.guildId) {
       const server = servers.get(channel.guildId) ?? {
@@ -125,7 +181,16 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
     }
   }
 
-  const finish = (): PeriodStats => {
+  const finish = (context?: FinishContext): PeriodStats => {
+    const peakEntry = [...hourSlots.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]
+    const [peakDate, peakHour] = peakEntry ? peakEntry[0].split('|') : ['', '']
+    const topDomains = [...domains.entries()]
+      .map(([domain, count]) => ({ domain, count }))
+      .sort((a, b) => b.count - a.count || a.domain.localeCompare(b.domain))
+      .slice(0, 5)
+    const newConversations = [...conversations.keys()].filter((id) => context?.firstYearByChannel?.get(id) === year).length
+    const newServers = [...servers.keys()].filter((id) => context?.firstYearByGuild?.get(id) === year).length
+    const share = (count: number) => messageCount ? count / messageCount : 0
     const busiestDayEntry = [...daily.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]
     const busiestMonthIndex = monthly.reduce((best, count, index) => count > monthly[best] ? index : best, 0)
     const topEmojis = [...emoji.values()].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value))
@@ -156,6 +221,21 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
       topConversations: rankedItems(conversations).slice(0, 10),
       topServers: rankedItems(servers).slice(0, 10),
       topEmojis: topEmojis.slice(0, 10),
+      habits: { ...habits, lengthBuckets: [...habits.lengthBuckets] as HabitStats['lengthBuckets'], topDomains },
+      moments: {
+        firstMessage: first?.place ?? null,
+        lastMessage: last?.place ?? null,
+        peakHour: peakEntry ? { date: peakDate, hour: Number(peakHour), count: peakEntry[1] } : null,
+        longestSilence: longestSilence(daily.keys()),
+        newConversations,
+        newServers,
+      },
+      people: {
+        sidekick: null,
+        crews: [],
+        split: { servers: share(kindCounts.guild), dms: share(kindCounts.dm), groups: share(kindCounts.group) },
+      },
+      activity: null,
     }
   }
 
@@ -167,8 +247,9 @@ export function aggregateMessages(
   channels: Map<string, ChannelMeta>,
   profile: Profile,
   year: number,
+  context?: FinishContext,
 ): PeriodStats {
   const accumulator = createStatsAccumulator(profile, year, channels)
   for (const message of messages) accumulator.add(message)
-  return accumulator.finish()
+  return accumulator.finish(context)
 }

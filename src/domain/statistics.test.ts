@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { deriveArchetype } from './archetypes'
-import { aggregateMessages } from './statistics'
+import { aggregateMessages, createStatsAccumulator } from './statistics'
 import type { ChannelMeta, RewindMessage } from './rewind'
 
 const profile = { id: 'me', username: 'tester', displayName: 'Tester' }
@@ -105,6 +105,98 @@ describe('aggregateMessages', () => {
     expect(single.longestStreak).toBe(1)
     expect(single.wordCount).toBe(0)
     expect(single.hourly[9]).toBe(1)
+  })
+
+  it('counts flag and keycap emoji', () => {
+    const stats = aggregateMessages([message('flags', new Date(2025, 0, 1, 12), '🇸🇰 1️⃣')], channels, profile, 2025)
+    expect(stats.emojiCount).toBe(2)
+  })
+
+  it('sums habits and buckets message lengths without keeping text', () => {
+    const words = (count: number) => Array.from({ length: count }, () => 'slovo').join(' ')
+    const stats = aggregateMessages([
+      message('a', new Date(2025, 0, 1, 10), words(1)),
+      message('b', new Date(2025, 0, 1, 11), words(3)),
+      message('c', new Date(2025, 0, 1, 12), words(10)),
+      message('d', new Date(2025, 0, 1, 13), words(30)),
+      message('e', new Date(2025, 0, 1, 14), words(60)),
+      message('f', new Date(2025, 0, 1, 15), ''),
+      message('g', new Date(2025, 0, 1, 16), 'Really? hahaha https://tenor.com/view/x <@7> @everyone'),
+      message('h', new Date(2025, 0, 1, 17), 'WHAT ARE YOU DOING https://youtu.be/x'),
+    ], channels, profile, 2025)
+    expect(stats.habits.longestMessageWords).toBe(60)
+    expect(stats.habits).toMatchObject({
+      questionMessages: 1, laughMessages: 1, capsMessages: 1, linkMessages: 2, gifMessages: 1,
+      mentionCount: 1, everyoneMentions: 1,
+    })
+    expect(stats.habits.topDomains).toEqual([{ domain: 'tenor.com', count: 1 }, { domain: 'youtube.com', count: 1 }])
+  })
+
+  it('buckets word counts 1, 3, 10, 30, 60 one each', () => {
+    const words = (count: number) => Array.from({ length: count }, () => 'slovo').join(' ')
+    const stats = aggregateMessages([1, 3, 10, 30, 60, 0].map((count, index) => message(String(index), new Date(2025, 0, 1, 8 + index), words(count))), channels, profile, 2025)
+    expect(stats.habits.lengthBuckets).toEqual([1, 1, 1, 1, 1])
+  })
+
+  it('records first and last message places without contents', () => {
+    const stats = aggregateMessages([
+      message('late', new Date(2025, 5, 1, 12), 'secret-last', 'dm'),
+      message('early', new Date(2025, 0, 1, 12), 'secret-first', 'general'),
+    ], channels, profile, 2025)
+    expect(stats.moments.firstMessage).toEqual({ timestamp: new Date(2025, 0, 1, 12).toISOString(), placeId: 'general', placeLabel: '#general', kind: 'guild' })
+    expect(stats.moments.lastMessage).toMatchObject({ placeId: 'dm', placeLabel: 'Mima', kind: 'dm' })
+    expect(JSON.stringify(stats)).not.toContain('secret')
+  })
+
+  it('finds the peak hour, preferring the earliest on ties', () => {
+    const stats = aggregateMessages([
+      message('1', new Date(2025, 2, 9, 20, 5), 'a'),
+      message('2', new Date(2025, 2, 9, 20, 6), 'a'),
+      message('3', new Date(2025, 0, 5, 9, 5), 'a'),
+      message('4', new Date(2025, 0, 5, 9, 6), 'a'),
+    ], channels, profile, 2025)
+    expect(stats.moments.peakHour).toEqual({ date: '2025-01-05', hour: 9, count: 2 })
+  })
+
+  it('finds the longest silence between active days', () => {
+    const stats = aggregateMessages([
+      message('1', new Date(2025, 0, 1, 12), 'a'),
+      message('2', new Date(2025, 0, 2, 12), 'a'),
+      message('3', new Date(2025, 0, 20, 12), 'a'),
+    ], channels, profile, 2025)
+    expect(stats.moments.longestSilence).toEqual({ days: 17, lastActive: '2025-01-02', comeback: '2025-01-20' })
+    const single = aggregateMessages([message('1', new Date(2025, 0, 1, 12), 'a')], channels, profile, 2025)
+    expect(single.moments.longestSilence).toBeNull()
+  })
+
+  it('counts conversations and servers first seen this year', () => {
+    const accumulator = createStatsAccumulator(profile, 2025, channels)
+    const extra = new Map(channels)
+    extra.set('group', { id: 'group', type: 'group', name: 'Crew', recipients: ['a', 'b'] })
+    for (const item of [
+      message('1', new Date(2025, 0, 1, 12), 'a', 'dm'),
+      message('2', new Date(2025, 0, 1, 13), 'a', 'group'),
+      message('3', new Date(2025, 0, 1, 14), 'a', 'general'),
+    ]) accumulator.add(item, extra.get(item.channelId))
+    const stats = accumulator.finish({
+      firstYearByChannel: new Map([['dm', 2024], ['group', 2025]]),
+      firstYearByGuild: new Map([['g1', 2025]]),
+    })
+    expect(stats.moments.newConversations).toBe(1)
+    expect(stats.moments.newServers).toBe(1)
+  })
+
+  it('computes the conversation split', () => {
+    const extra = new Map(channels)
+    extra.set('group', { id: 'group', type: 'group', name: 'Crew', recipients: ['a', 'b'] })
+    const stats = aggregateMessages([
+      message('1', new Date(2025, 0, 1, 12), 'a', 'general'),
+      message('2', new Date(2025, 0, 1, 13), 'a', 'random'),
+      message('3', new Date(2025, 0, 1, 14), 'a', 'dm'),
+      message('4', new Date(2025, 0, 1, 15), 'a', 'group'),
+    ], extra, profile, 2025)
+    expect(stats.people.split).toEqual({ servers: 0.5, dms: 0.25, groups: 0.25 })
+    expect(stats.activity).toBeNull()
   })
 
   it('ignores structurally invalid timestamps instead of poisoning every statistic', () => {

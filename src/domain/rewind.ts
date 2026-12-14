@@ -50,6 +50,43 @@ export interface BusiestMonth {
   count: number
 }
 
+export interface RankedDomain { domain: string; count: number }
+export interface HabitStats {
+  questionMessages: number; laughMessages: number; capsMessages: number
+  linkMessages: number; gifMessages: number; topDomains: RankedDomain[]
+  lengthBuckets: [number, number, number, number, number]
+  longestMessageWords: number; mentionCount: number; everyoneMentions: number
+}
+export interface MomentPlace { timestamp: string; placeId: string; placeLabel: string; kind: ChannelKind }
+export interface MomentStats {
+  firstMessage: MomentPlace | null; lastMessage: MomentPlace | null
+  peakHour: { date: string; hour: number; count: number } | null
+  longestSilence: { days: number; lastActive: string; comeback: string } | null
+  newConversations: number; newServers: number
+}
+export interface ConversationSplit { servers: number; dms: number; groups: number }
+export interface PersonScore {
+  id: string; label: string; score: number
+  dmMessages: number; dmVoiceMinutes: number | null; mentions: number
+  groupMessages: number; groupVoiceMinutes: number | null
+}
+export interface CrewStats {
+  id: string; label: string; members: string[]; messages: number; share: number
+  voiceMinutes: number | null; topMention: string | null; busiestHour: number | null
+}
+export interface PeopleStats { sidekick: PersonScore | null; crews: CrewStats[]; split: ConversationSplit }
+export interface VoiceStats {
+  minutes: number; days: number; longest: { minutes: number; date: string } | null
+  nightShare: number; topPlaces: RankedItem[]
+}
+export interface ActivityStats {
+  voice: VoiceStats | null
+  app: { opens: number | null; busiestOpenHour: number | null; sessionMinutes: number | null
+         devices: { desktop: number; mobile: number; other: number } | null }
+  reactions: { count: number; top: RankedEmoji[] } | null
+  community: { serversJoined: number | null; slashCommands: number | null; messagesEdited: number | null; serversNow: number | null }
+}
+
 export interface PeriodStats {
   year: number
   profile: Profile
@@ -76,6 +113,10 @@ export interface PeriodStats {
   topConversations: RankedItem[]
   topServers: RankedItem[]
   topEmojis: RankedEmoji[]
+  habits: HabitStats
+  moments: MomentStats
+  people: PeopleStats
+  activity: ActivityStats | null
 }
 
 export interface AnalysisResult {
