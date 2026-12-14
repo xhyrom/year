@@ -1,0 +1,25 @@
+import { Landing } from './components/Landing'
+import { PeriodPicker } from './components/PeriodPicker'
+import { ProgressView } from './components/ProgressView'
+import { Recap } from './components/Recap'
+import { CardStudio } from './components/studio/CardStudio'
+import { useRewind } from './state/useRewind'
+
+export function App() {
+  const rewind = useRewind()
+  if (rewind.phase === 'importing') return <ProgressView progress={rewind.progress} onCancel={rewind.cancelImport} />
+  if (!rewind.analysis || !rewind.stats || !rewind.archetype || rewind.selectedYear === null || rewind.phase === 'landing') {
+    return <Landing onFile={rewind.importFile} onDemo={rewind.startDemo} error={rewind.error} />
+  }
+
+  if (rewind.phase === 'studio') {
+    return <CardStudio stats={rewind.stats} archetype={rewind.archetype} mascot={rewind.mascot} onBack={() => rewind.setPhase('recap')} />
+  }
+
+  return (
+    <main className="rewind-app">
+      <header className="app-bar"><span className="wordmark"><span>re</span><i>/</i>wind</span><PeriodPicker years={rewind.analysis.yearOptions} selected={rewind.selectedYear} onChange={rewind.selectYear} /><button className="button button-quiet" type="button" onClick={rewind.goHome}>New import</button></header>
+      <Recap key={rewind.selectedYear} stats={rewind.stats} archetype={rewind.archetype} mascot={rewind.mascot} onMascotChange={rewind.setMascot} onOpenStudio={() => rewind.setPhase('studio')} />
+    </main>
+  )
+}

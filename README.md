@@ -1,0 +1,104 @@
+# Discord Rewind
+
+A private, visual year-in-review built from an official Discord Data Package. It runs entirely in the browser: no account, backend, analytics or ZIP uploads. The full interface is in English.
+
+## Features
+
+- Seven cinematic recap scenes with a compact, no-scroll desktop layout
+- Message statistics for every year available in the export
+- Top conversations, servers, emoji, daily/monthly rhythms and activity streaks
+- Deterministic archetype, level, rarity and achievements
+- Original customizable SVG mascot
+- Four distinct card designs in Card Studio
+- **9:16 (1080×1920), 4:5 (1080×1350) and 1:1 (1080×1080)** PNG downloads
+- Four-card ZIP bundle download
+- Anonymous labels by default, with optional server-name visibility
+- Complete fictional demo with no import required
+- Keyboard navigation, reduced motion and mobile layouts
+
+## Run locally
+
+Requires Node.js 22.12+ (Node 24 recommended) and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Vite prints the local preview address.
+
+## Deploy
+
+The project is a static React/Vite application with no server-side component.
+
+```bash
+npm install
+npm run build
+```
+
+Deploy the generated **`dist/`** directory to any static host.
+
+Typical settings for Vercel, Netlify or another static provider:
+
+- **Build command:** `npm run build`
+- **Install command:** `npm install`
+- **Publish/output directory:** `dist`
+- **Node version:** 22.12+ or 24
+
+There are no environment variables, serverless functions, API keys or runtime services to configure. Fonts and artwork are bundled locally.
+
+## Get your Discord data
+
+1. In Discord, open **User Settings → Data & Privacy**.
+2. Choose **Request all of my data** and select **JSON**.
+3. Download the original ZIP when Discord sends it and drop it into Rewind. No need to unzip.
+
+The parser supports current `messages.json`, legacy `messages.csv`, mixed-case paths and message keys, quoted/multiline CSV, profile data, local avatars, channel metadata and recognized relationship names. Large packages are processed incrementally in a dedicated Web Worker instead of retaining the entire message corpus.
+
+## What the metrics mean
+
+- Only **your sent messages** included in the export are counted. Other people's messages and deleted content are not included.
+- Emoji means Unicode and custom emoji in your message content, not reactions you received.
+- Late-night activity is **22:00–05:59** in the analyzing device's local timezone.
+- A streak is the longest sequence of calendar days with at least one message.
+- Level, rarity and archetype are playful interpretations of your own metrics, not a scientific assessment or global ranking.
+- Voice time, game time and other unavailable values are **never estimated or invented**. New metrics require reliable data in the export itself.
+
+## Privacy
+
+Message content is converted into aggregate metrics in the worker. Components and export cards do not receive raw message content. Emails, tokens, attachments and Discord CDN URLs are not passed into the recap, and no requests are made to them.
+
+Imported data is not stored in `localStorage`; refreshing the page clears it. Export cards use the same renderer as the preview. With names disabled, profile, server and conversation labels are replaced by neutral labels across every composition and every downloaded file.
+
+## Verification
+
+```bash
+npm test -- --run
+npm run typecheck
+npm run build
+npm run test:e2e
+npm audit
+```
+
+Browser tests use the installed Google Chrome through Playwright's `channel: chrome`. If Chrome is unavailable, install it with `npx playwright install chrome`.
+
+The browser suite verifies:
+
+- Real and broken ZIP imports through the Web Worker
+- The complete demo journey after going offline
+- Every recap scene's desktop document height
+- All three downloaded PNG dimensions and signatures
+- The four-card ZIP and compact Field Report overflow
+- Name visibility, keyboard navigation, reduced motion and mobile overflow
+
+Visual-review screenshots are written to the ignored `artifacts/` directory.
+
+## Project structure
+
+- `src/domain/` — pure aggregation, archetypes, demo and mascot
+- `src/import/` + `src/workers/` — local Discord ZIP processing
+- `src/components/` — recap, editor and Card Studio
+- `src/export/` — dimensions, privacy, PNG and ZIP
+- `e2e/` — real browser verification
+
+Independent project, not affiliated with Discord Inc. Discord Checkpoint and its visual identity are not copied.

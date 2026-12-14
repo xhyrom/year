@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest'
+import { parsePackage } from './parsePackage'
+import type { PackageEntry } from './packageTypes'
+
+const encoder = new TextEncoder()
+
+function entry(path: string, value: string | Uint8Array): PackageEntry {
+  const bytes = typeof value === 'string' ? encoder.encode(value) : value
+  return { path, text: async () => new TextDecoder().decode(bytes), bytes: async () => bytes }
+}
+
+const user = {
+  id: 'me',
+  username: 'tester',
+  global_name: 'Test Pilot',
+  email: 'private@example.com',
+  relationships: [{ id: 'relationship', type: 1, user: { id: 'friend', username: 'mima', global_name: 'Mima' } }],
+}
+
+const channels = [
+  { id: '123', type: 0, name: 'general', guild: { id: 'g1', name: 'Night FM' } },
+  { id: '456', type: 1, recipients: ['me', 'friend'] },
+]
+
+const messages = [{ ID: '1', Timestamp: '2025-01-01 12:00:00+00:00', Contents: 'Ahoj 🔥', Attachments: 'https://cdn.invalid/a.png' }]
+
+function packageEntries(format: 'json' | 'csv'): PackageEntry[] {
+  const transcript = format === 'json'
+    ? JSON.stringify(messages)
+    : 'ID,Timestamp,Contents,Attachments\n1,"2025-01-01 12:00:00+00:00","Ahoj 🔥",https://cdn.invalid/a.png\n'
+  return [
+    entry('Account/user.json', JSON.stringify(user)),
+    entry('Account/avatar.png', new Uint8Array([1, 2, 3, 4])),
+    entry('Messages/index.json', JSON.stringify({ c123: 'general', c456: 'Mima' })),
+    ...channels.map((channel) => entry(`Messages/c${channel.id}/channel.json`, JSON.stringify(channel))),
+    entry(`Messages/c123/messages.${format}`, transcript),
+    entry('Messages/c456/messages.json', '[]'),
+  ]
+}
+
+describe('parsePackage', () => {
+  it.each(['json', 'csv'] as const)('parses the official %s transcript variant locally', async (format) => {
+    const result = await parsePackage(packageEntries(format))
+    expect(result.yearOptions).toEqual([2025])
+    expect(result.profile).toMatchObject({ id: 'me', username: 'tester', displayName: 'Test Pilot' })
+    expect(result.profile.avatarDataUrl).toMatch(/^data:image\/png;base64,/)
+    expect(result.years[2025]).toMatchObject({ messageCount: 1, wordCount: 1, attachmentCount: 1 })
+    expect(result.years[2025].topConversations[0]).toMatchObject({ label: '#general', guildName: 'Night FM' })
+    expect(JSON.stringify(result)).not.toContain('Ahoj 🔥')
+    expect(JSON.stringify(result)).not.toContain('private@example.com')
+  })
+
+  it('uses relationship names for DMs without network lookups', async () => {
+    const entries = packageEntries('json')
+    entries.push(entry('MESSAGES/C456/messages.json', JSON.stringify([{ id: '2', timestamp: '2025-02-01T12:00:00Z', contents: 'DM', attachments: [] }])))
+    const result = await parsePackage(entries)
+    expect(result.years[2025].topConversations.find((item) => item.id === '456')).toMatchObject({ id: '456', label: 'Mima', kind: 'dm' })
+  })
+
+  it('accepts mixed-case paths and JSON keys and keeps only valid years', async () => {
+    const result = await parsePackage([
+      entry('messages/C777/channel.json', JSON.stringify({ id: '777', type: 0, name: 'random', guild: { id: 'g2', name: 'Other' } })),
+      entry('MESSAGES/C777/MESSAGES.JSON', JSON.stringify([
+        { ID: 'valid', TimeStamp: '2024-03-01T10:00:00Z', Contents: 'platná', ATTACHMENTS: [] },
+        { ID: 'invalid', TIMESTAMP: 'invalid', Contents: 'neplatná', AtTaChMeNtS: [] },
+      ])),
+    ])
+    expect(result.yearOptions).toEqual([2024])
+    expect(result.years[2024].messageCount).toBe(1)
+  })
+
+  it('works with a sparse package and reports missing optional profile data', async () => {
+    const result = await parsePackage([
+      entry('messages/c123/channel.json', JSON.stringify(channels[0])),
+      entry('messages/c123/messages.json', JSON.stringify(messages)),
+    ])
+    expect(result.profile.displayName).toBe('Discord user')
+    expect(result.warnings.length).toBeGreaterThan(0)
+    expect(result.years[2025].messageCount).toBe(1)
+  })
+
+  it('processes a generated 10000-message multi-channel package incrementally', async () => {
+    const entries: PackageEntry[] = []
+    for (let channel = 0; channel < 4; channel += 1) {
+      const id = String(channel + 1)
+      entries.push(entry(`Messages/c${id}/channel.json`, JSON.stringify({ id, type: 0, name: `room-${id}`, guild: { id: 'g', name: 'Generated Server' } })))
+      entries.push(entry(`Messages/c${id}/messages.json`, JSON.stringify(Array.from({ length: 2500 }, (_, index) => ({
+        ID: `${id}-${index}`,
+        TimeStamp: new Date(2025, 0, index % 100 + 1, index % 24).toISOString(),
+        Contents: `Sprava ${index} ${index % 3 === 0 ? '🔥' : ''}`,
+        Attachments: index % 100 === 0 ? ['file.png'] : [],
+      })))))
+    }
+    const result = await parsePackage(entries)
+    expect(result.years[2025].messageCount).toBe(10_000)
+    expect(result.years[2025].topConversations).toHaveLength(4)
+    expect(result.years[2025].topConversations.every((conversation) => conversation.count === 2500)).toBe(true)
+    expect(JSON.stringify(result)).not.toContain('Sprava 0')
+  })
+
+  it('rejects malformed transcript JSON with a stable error code', async () => {
+    await expect(parsePackage([entry('messages/c1/messages.json', '{broken')])).rejects.toMatchObject({ code: 'INVALID_PACKAGE' })
+  })
+
+  it('rejects a package without any valid messages separately', async () => {
+    await expect(parsePackage([])).rejects.toMatchObject({ code: 'EMPTY_PACKAGE' })
+    await expect(parsePackage([entry('messages/c1/messages.json', JSON.stringify([{ id: 'x', timestamp: 'bad', contents: 'x' }]))])).rejects.toMatchObject({ code: 'EMPTY_PACKAGE' })
+  })
+})

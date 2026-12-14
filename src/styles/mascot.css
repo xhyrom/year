@@ -1,0 +1,11 @@
+.mascot { display: block; width: 100%; height: auto; overflow: visible; }
+.mascot-editor { display: grid; gap: 1rem; width: 100%; }
+.mascot-group { border: 0; padding: 0; margin: 0; min-width: 0; }
+.mascot-group legend { font-size: .72rem; font-weight: 750; margin-bottom: .45rem; color: var(--muted); }
+.mascot-options { display: flex; gap: .35rem; flex-wrap: wrap; }
+.mascot-options button { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; padding: .42rem .65rem; color: var(--muted); font-size: .7rem; }
+.mascot-options button[aria-pressed='true'] { color: var(--ice); background: var(--ink); border-color: var(--ink); }
+.mascot-palettes { display: flex; gap: .55rem; }
+.mascot-palettes button { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: var(--swatch); padding: 0; }
+.mascot-palettes button[aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: 3px; }
+.mascot-palettes button svg { color: var(--ice); filter: drop-shadow(0 1px 1px var(--ink)); }
