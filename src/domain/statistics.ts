@@ -145,7 +145,7 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
     for (const link of signals.links) domains.set(link.domain, (domains.get(link.domain) ?? 0) + 1)
     habits.mentionCount += signals.mentions.length
     habits.everyoneMentions += signals.everyone
-    const slot = `${key}|${date.getHours()}`
+    const slot = `${key}|${String(date.getHours()).padStart(2, '0')}`
     hourSlots.set(slot, (hourSlots.get(slot) ?? 0) + 1)
     characterCount += Array.from(contents).length
     attachmentCount += message.attachments.length

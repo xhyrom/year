@@ -158,6 +158,14 @@ describe('aggregateMessages', () => {
     expect(stats.moments.peakHour).toEqual({ date: '2025-01-05', hour: 9, count: 2 })
   })
 
+  it('breaks same-day peak hour ties by the earliest hour', () => {
+    const stats = aggregateMessages([
+      message('1', new Date(2025, 0, 5, 10, 5), 'a'),
+      message('2', new Date(2025, 0, 5, 9, 5), 'a'),
+    ], channels, profile, 2025)
+    expect(stats.moments.peakHour).toEqual({ date: '2025-01-05', hour: 9, count: 1 })
+  })
+
   it('finds the longest silence between active days', () => {
     const stats = aggregateMessages([
       message('1', new Date(2025, 0, 1, 12), 'a'),
