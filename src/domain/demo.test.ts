@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createDemoAnalysis } from './demo'
+import { deriveArchetype } from './archetypes'
 
- describe('createDemoAnalysis', () => {
+describe('createDemoAnalysis', () => {
   it('offers deterministic, populated multi-year demo data without raw messages', () => {
     const first = createDemoAnalysis()
     expect(first).toEqual(createDemoAnalysis())
@@ -12,5 +13,41 @@ import { createDemoAnalysis } from './demo'
       expect(first.years[year].hourly.reduce((sum, count) => sum + count, 0)).toBe(first.years[year].messageCount)
     }
     expect(JSON.stringify(first)).not.toContain('"contents"')
+  })
+
+  it('shows Nico as the sidekick from the group chat, with a crew, habits and moments', () => {
+    const stats = createDemoAnalysis().years[2025]
+    expect(stats.people.sidekick).toMatchObject({ label: 'Nico', dmMessages: 0 })
+    expect(stats.people.sidekick!.groupMessages).toBeGreaterThan(0)
+    expect(stats.people.crews[0]).toMatchObject({ label: 'Weekend Crew', members: ['Mima', 'Nico', 'Sam'], topMention: 'Nico' })
+    expect(stats.habits.questionMessages).toBeGreaterThan(0)
+    expect(stats.habits.topDomains.length).toBeGreaterThan(0)
+    expect(stats.moments.firstMessage).not.toBeNull()
+    expect(stats.moments.peakHour).not.toBeNull()
+  })
+
+  it('carries 2025 activity built from synthetic events, and none for 2024', () => {
+    const demo = createDemoAnalysis()
+    const activity = demo.years[2025].activity!
+    expect(demo.activityStream).toBe('analytics')
+    expect(activity.voice!.minutes).toBeGreaterThanOrEqual(2_000)
+    expect(activity.voice!.minutes).toBeLessThanOrEqual(2_800)
+    expect(activity.reactions!.count).toBe(380)
+    expect(activity.app.opens).toBe(1_100)
+    expect(activity.app.devices!.desktop).toBeGreaterThan(0)
+    expect(activity.app.devices!.mobile).toBeGreaterThan(0)
+    expect(demo.years[2024].activity).toBeNull()
+    expect(deriveArchetype(demo.years[2025]).title).toBe('Night Owl')
+  })
+
+  it('marks every private demo value as demo data', () => {
+    const { privateInsights } = createDemoAnalysis()
+    const spend = [{ currency: 'EUR', amount: 59.88, count: 12 }]
+    expect(privateInsights.years[2025].spend).toEqual(spend)
+    expect(privateInsights.allTime.spend).toEqual(spend)
+    expect(Object.values(privateInsights.ageSignals!).every((value) => value.includes('Demo'))).toBe(true)
+    expect(privateInsights.adTraits!.every((trait) => trait.startsWith('Demo'))).toBe(true)
+    expect(privateInsights.account).toEqual({ friends: 24, blocked: 1, connections: [{ type: 'spotify', count: 1 }, { type: 'steam', count: 1 }] })
+    expect(privateInsights.years[2025].counters!.notificationClicks).toBeGreaterThan(0)
   })
 })

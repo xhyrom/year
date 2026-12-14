@@ -8,6 +8,7 @@ const templates = [
   ['Design Frequency', 'frequency'],
   ['Design Orbit', 'orbit'],
   ['Design Field Report', 'report'],
+  ['Design On air', 'on-air'],
   ['Design Crew', 'crew'],
 ] as const
 
@@ -16,6 +17,15 @@ async function discordFixture(): Promise<Buffer> {
   await writer.add('Account/user.json', new TextReader(JSON.stringify({ id: 'me', username: 'tester', global_name: 'Test Pilot', email: 'private@example.com' })))
   await writer.add('Messages/c123/channel.json', new TextReader(JSON.stringify({ id: '123', type: 0, name: 'general', guild: { id: 'g1', name: 'Night FM' } })))
   await writer.add('Messages/c123/messages.json', new TextReader(JSON.stringify([{ ID: '1', Timestamp: '2025-01-01T12:00:00Z', Contents: 'Private test content 🔥', Attachments: '' }])))
+  const line = (event: Record<string, string>) => JSON.stringify({ timestamp: '2025-03-01T10:00:00.000Z', ...event })
+  const quoted = JSON.stringify({ event_type: 'leave_voice_channel', channel_id: '123', guild_id: 'g1', timestamp: '"2025-03-01T11:30:00.000Z"' })
+  const activity = [
+    line({ event_type: 'join_voice_channel', channel_id: '123', guild_id: 'g1' }),
+    quoted,
+    line({ event_type: 'add_reaction', emoji_name: '🔥' }),
+    line({ event_type: 'something_unrelated' }),
+  ].join('\n')
+  await writer.add('Discord Data/Actividad/analytics/events-2025-00000-of-00001.json', new TextReader(activity))
   return Buffer.from(await (await writer.close()).arrayBuffer())
 }
 
@@ -79,19 +89,29 @@ test('complete offline demo journey exports a truthful PNG and desktop artwork',
   const reportMetrics = await page.getByTestId('preview-card').getByTestId('card-artwork').evaluate((card) => ({ clientHeight: card.clientHeight, scrollHeight: card.scrollHeight }))
   expect(reportMetrics.scrollHeight).toBeLessThanOrEqual(reportMetrics.clientHeight)
   await page.getByTestId('preview-card').screenshot({ path: 'artifacts/card-report-square.png', animations: 'disabled' })
-  await page.getByRole('button', { name: 'Design Crew' }).click()
-  const crewMetrics = await page.getByTestId('preview-card').getByTestId('card-artwork').evaluate((card) => ({ clientHeight: card.clientHeight, scrollHeight: card.scrollHeight }))
-  expect(crewMetrics.scrollHeight).toBeLessThanOrEqual(crewMetrics.clientHeight)
+  for (const template of ['On air', 'Crew']) {
+    await page.getByRole('button', { name: `Design ${template}` }).click()
+    for (const format of ['Square 1:1', 'Story 9:16']) {
+      await page.getByRole('button', { name: format }).click()
+      const metrics = await page.getByTestId('preview-card').getByTestId('card-artwork').evaluate((card) => ({ clientHeight: card.clientHeight, scrollHeight: card.scrollHeight }))
+      expect(metrics.scrollHeight, `${template} ${format} fits its card`).toBeLessThanOrEqual(metrics.clientHeight)
+    }
+  }
+  await downloadCurrentPng(page, 'rewind-2025-crew-story.png', 1080, 1920)
+  await page.getByRole('button', { name: 'Design On air' }).click()
+  await downloadCurrentPng(page, 'rewind-2025-on-air-story.png', 1080, 1920)
+  await page.getByRole('button', { name: 'Square 1:1' }).click()
+  await downloadCurrentPng(page, 'rewind-2025-on-air-square.png', 1080, 1080)
   await page.getByRole('button', { name: 'Story 9:16' }).click()
   const zipWait = page.waitForEvent('download')
-  await page.getByRole('button', { name: /Download all 5 cards/ }).click()
+  await page.getByRole('button', { name: /Download all 6 cards/ }).click()
   const zipDownload = await zipWait
   expect(zipDownload.suggestedFilename()).toBe('rewind-2025-story-cards.zip')
   const zipBuffer = await readFile((await zipDownload.path())!)
   const zipBytes = zipBuffer.buffer.slice(zipBuffer.byteOffset, zipBuffer.byteOffset + zipBuffer.byteLength) as ArrayBuffer
   const zipReader = new ZipReader(new BlobReader(new Blob([zipBytes], { type: 'application/zip' })))
   const zipEntries = await zipReader.getEntries()
-  expect(zipEntries.map((entry) => entry.filename)).toEqual(['rewind-2025-portrait-story.png', 'rewind-2025-frequency-story.png', 'rewind-2025-orbit-story.png', 'rewind-2025-report-story.png', 'rewind-2025-crew-story.png'])
+  expect(zipEntries.map((entry) => entry.filename)).toEqual(['rewind-2025-portrait-story.png', 'rewind-2025-frequency-story.png', 'rewind-2025-orbit-story.png', 'rewind-2025-report-story.png', 'rewind-2025-on-air-story.png', 'rewind-2025-crew-story.png'])
   await zipReader.close()
   await page.screenshot({ path: 'artifacts/desktop-studio.png', fullPage: true, animations: 'disabled' })
   expect(externalRequests).toEqual([])
@@ -102,12 +122,25 @@ test('desktop recap scenes do not add unnecessary document scrolling', async ({ 
     await page.setViewportSize({ width: 1440, height })
     await page.goto('/')
     await page.getByRole('button', { name: /demo/i }).click()
-    for (let scene = 0; scene < 7; scene += 1) {
+    const scenes = await page.locator('.recap-progress button').count()
+    expect(scenes).toBeGreaterThanOrEqual(10)
+    for (let scene = 0; scene < scenes; scene += 1) {
       await page.locator('.recap-progress button').nth(scene).click()
       const metrics = await page.evaluate(() => ({ height: window.innerHeight, documentHeight: document.documentElement.scrollHeight }))
       expect(metrics.documentHeight, `Recap scene ${scene + 1} fits the desktop viewport at ${height}px`).toBeLessThanOrEqual(metrics.height)
     }
   }
+})
+
+test('the archetype scene opens a private screen that stays on screen', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /Launch demo/ }).click()
+  await page.getByRole('region', { name: 'Discord Rewind' }).focus()
+  await page.keyboard.press('End')
+  await page.getByRole('button', { name: 'What Discord knows' }).click()
+  await expect(page.getByRole('heading', { name: 'What Discord knows' })).toBeVisible()
+  await expect(page.getByText('This section stays on your screen. It is never added to cards or downloads.')).toBeVisible()
+  await expect(page.locator('body')).toContainText('59.88')
 })
 
 test('mobile layout stays within the viewport and honors reduced motion and keyboard navigation', async ({ page }) => {
@@ -140,4 +173,5 @@ test('real ZIP fixture parses through the worker and a broken ZIP returns an act
   await expect(page.locator('.opening-signal')).toContainText('1 message')
   await expect(page.getByRole('region', { name: 'Discord Rewind' })).not.toContainText('private@example.com')
   await expect(page.locator('body')).not.toContainText('Private test content')
+  await expect(page.getByRole('button', { name: /Scene \d+ of \d+: On air/ })).toBeVisible()
 })

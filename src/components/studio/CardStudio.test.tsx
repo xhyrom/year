@@ -16,7 +16,8 @@ import { CardStudio } from './CardStudio'
 vi.mock('../../export/png', () => ({ exportCardPng: vi.fn(), downloadBlob: vi.fn() }))
 vi.mock('../../export/zip', () => ({ exportCardsZip: vi.fn() }))
 
-const stats = createDemoAnalysis().years[2025]
+// The demo has voice; these tests need a year without activity as the baseline.
+const stats: PeriodStats = { ...createDemoAnalysis().years[2025], activity: null }
 const archetype = deriveArchetype(stats)
 const mascot = defaultMascotFor(archetype.id, 'studio')
 const renderStudio = () => render(<CardStudio stats={stats} archetype={archetype} mascot={mascot} onBack={vi.fn()} />)
