@@ -44,7 +44,8 @@ test('complete offline demo journey exports a truthful PNG and desktop artwork',
   await page.screenshot({ path: 'artifacts/desktop-recap.png', fullPage: true, animations: 'disabled' })
 
   await page.context().setOffline(true)
-  for (let scene = 0; scene < 6; scene += 1) await page.getByRole('button', { name: 'Next scene' }).click()
+  await page.getByRole('region', { name: 'Discord Rewind' }).focus()
+  await page.keyboard.press('End')
   await expect(page.getByRole('heading', { name: 'Night Owl' })).toBeVisible()
   await page.getByRole('button', { name: 'Star eyes' }).click()
   await expect(page.getByTestId('mascot')).toHaveAttribute('data-eyes', 'star')
