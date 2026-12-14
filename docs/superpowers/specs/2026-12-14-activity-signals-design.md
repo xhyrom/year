@@ -96,7 +96,19 @@ All per selected year. "Activity" marks stats that need the activity stream.
 - Messages edited (`message_edited`; unknown with `reporting` only).
 - Servers the user is in now (Servers index; no activity needed).
 
-### Habits (from messages, no activity needed)
+### People: sidekick and crew (from messages; voice parts need activity)
+
+Discord Checkpoint ignores group DMs; this recap treats them as first-class. The package only holds the user's own messages, so nothing here claims who replied.
+
+- **Names.** A person's name comes from relationships in `user.json`; for non-friends, from the messages index label of the user's 1:1 DM with them (`Direct Message with <name>`), as dumpus does. Otherwise a neutral label.
+- **Sidekick** (owner's choice: DMs, mentions and groups). Per year, each other person scores:
+  - 1 point per message the user sent in their 1:1 DM;
+  - 1 point per minute of voice in that DM's calls;
+  - 3 points per mention of them anywhere (servers, DMs, groups);
+  - for every group DM they are a member of: each message the user sent there and each voice minute there is split evenly among the group's other members.
+  The top score wins; ties break by id. The scene shows the raw parts as the explanation ("1,204 DM messages · 3 h of calls · 87 mentions · 640 group messages together"). Weights are the builder's to tune only if a test shows an obviously wrong winner; the explanation always shows raw parts, never points.
+- **Crew** = the top group DM by the user's messages plus voice minutes: its name (or member names), members, messages the user sent there and their share of all messages, group call hours, the member the user mentions most inside it, and the group's busiest hour. Top 3 groups are ranked.
+- **Split**: servers versus DMs versus groups as three shares of messages (and of voice time when activity exists), replacing the single DM share in the Places copy.
 
 - **Mentions**: count of `<@id>` / `<@!id>`; most mentioned person, named through relationships when known, otherwise "someone you mention a lot"; `@everyone`/`@here` count.
 - **Links**: messages with links, top 5 domains (strip `www.`, fold `youtu.be` into `youtube.com`).
@@ -127,7 +139,7 @@ A separate screen after the archetype scene, reachable from the recap's end and 
 
 - Private data lives in its own `PrivateInsights` object, separate from `PeriodStats`. Card components and `presentableStats` never receive it.
 - The private screen is not inside the export surface. A test asserts that no rendered card or ZIP contains private values.
-- `presentableStats` also anonymises the new named items: voice places, the most mentioned person, first and last message places, new places.
+- `presentableStats` also anonymises the new named items: voice places, the most mentioned person, the sidekick, crew names and members, first and last message places, new places.
 
 ## Recap
 
@@ -136,14 +148,15 @@ Scene order, with conditional scenes skipped (and removed from the progress rail
 1. Opening
 2. Volume
 3. Places
-4. Rhythm
-5. **On air** — voice (activity)
-6. **Habits** — how you write: questions, laughter, caps, links and GIFs, message length
-7. **Moments** — when it happened: first and last message, peak hour, longest silence and comeback
-8. Emoji, with a **reactions** column when activity exists
-9. **Screen time** — app opens, time in app, devices, community counters (activity)
-10. Achievements
-11. Archetype → entry to "What Discord knows" and Card Studio
+4. **Your people** — sidekick, crew and the servers / DMs / groups split (shown when the year has DM or group activity)
+5. Rhythm
+6. **On air** — voice (activity)
+7. **Habits** — how you write: questions, laughter, caps, links and GIFs, message length
+8. **Moments** — when it happened: first and last message, peak hour, longest silence and comeback
+9. Emoji, with a **reactions** column when activity exists
+10. **Screen time** — app opens, time in app, devices, community counters (activity)
+11. Achievements
+12. Archetype → entry to "What Discord knows" and Card Studio
 
 Habits and Moments show every listed stat; the split into two scenes (builder's call) is what keeps each one to a single story and inside the viewport.
 
@@ -162,6 +175,7 @@ Each gets a default mascot configuration built from existing mascot parts and ex
 ## Card Studio
 
 - New template **On air**: voice hours, longest call and top voice place as a broadcast-schedule composition. Offered only when voice data exists.
+- New template **Crew**: the sidekick large with their explanation, and the top group with its members around it. Offered when the year has a sidekick or a group.
 - **Field report** adds voice hours and reactions when present.
 - No private value can be selected or rendered.
 
@@ -175,7 +189,7 @@ Each gets a default mascot configuration built from existing mascot parts and ex
 
 ## Demo
 
-The demo gains synthetic activity: voice sessions across servers and DMs, sessions on two devices, reactions, community counters, and clearly fake private-section values (spend and age signals labelled as demo).
+The demo gains a sidekick who mostly lives in the "Weekend Crew" group, and synthetic activity: voice sessions across servers and DMs, sessions on two devices, reactions, community counters, and clearly fake private-section values (spend and age signals labelled as demo).
 
 ## Testing
 
@@ -183,6 +197,7 @@ The demo gains synthetic activity: voice sessions across servers and DMs, sessio
 - Line splitter tests across chunk boundaries, quoted timestamps, invalid lines and BOM.
 - Voice and session pairing tests: overlap, missing leave, more than 24 h, year boundary.
 - Habit statistic tests for each new counter.
+- Sidekick tests: a group-only friend can win; mention weighting; tie break; name from the messages index for a non-friend. Crew ranking and in-group mention tests.
 - Privacy test: cards and ZIP never contain private values; anonymisation covers new named items.
 - A generated activity stream of at least 200,000 lines parses in the worker test without holding the file in memory.
 - Playwright demo flow covers new scenes, the private section and the On air card.
