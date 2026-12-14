@@ -6,7 +6,7 @@ import { deriveArchetype } from '../domain/archetypes'
 import { defaultMascotFor } from '../domain/mascot'
 import type { PeriodStats } from '../domain/rewind'
 import { aggregateMessages } from '../domain/statistics'
-import { emptyActivity, fixtureActivity } from '../test/recapFixtures'
+import { emptyActivity, fixtureActivity, noPeople, voiceOnlyPeople } from '../test/recapFixtures'
 import { Recap } from './Recap'
 import { sceneList } from './sceneList'
 import type { SceneId } from './sceneList'
@@ -152,6 +152,44 @@ describe('Recap', () => {
     expect(scene).toHaveTextContent('unknown')
   })
 
+  it('says no device time was recorded when known device minutes are all zero', () => {
+    const zeroDevices = { ...full, activity: { ...fixtureActivity, app: { ...fixtureActivity.app, devices: { desktop: 0, mobile: 0, other: 0 } } } }
+    renderRecap({ stats: zeroDevices })
+    goToScene(zeroDevices, 'screen-time')
+    const scene = screen.getByTestId('scene-screen-time')
+    expect(scene).toHaveTextContent('No device time was recorded this year.')
+    expect(scene).not.toHaveTextContent(/device time is unknown/i)
+  })
+
+  it('says device time is unknown only when devices are null', () => {
+    const unknownDevices = { ...full, activity: { ...fixtureActivity, app: { ...fixtureActivity.app, devices: null } } }
+    renderRecap({ stats: unknownDevices })
+    goToScene(unknownDevices, 'screen-time')
+    expect(screen.getByTestId('scene-screen-time')).toHaveTextContent('Device time is unknown for this year.')
+  })
+
+  it('leads screen time with time in app when opens are unknown and never headlines unknown', () => {
+    const unknownOpens = { ...full, activity: { ...fixtureActivity, app: { ...fixtureActivity.app, opens: null } } }
+    renderRecap({ stats: unknownOpens })
+    goToScene(unknownOpens, 'screen-time')
+    const scene = screen.getByTestId('scene-screen-time')
+    const headline = scene.querySelector('.screen-lead > strong')
+    expect(headline).toHaveTextContent('317 h')
+    expect(scene).toHaveTextContent('in the app')
+    expect(scene.querySelector('.is-unknown')).toHaveTextContent('unknown')
+    for (const strong of scene.querySelectorAll('strong:not(.is-unknown)')) expect(strong).not.toHaveTextContent('unknown')
+  })
+
+  it('shows the people scene for a voice-only sidekick in a year without messages', () => {
+    const voiceOnly = { ...full, messageCount: 0, people: voiceOnlyPeople }
+    renderRecap({ stats: voiceOnly })
+    goToScene(voiceOnly, 'people')
+    const scene = screen.getByTestId('scene-people')
+    expect(within(scene).getByRole('heading', { name: 'Mima' })).toBeVisible()
+    expect(scene).toHaveTextContent('3 h of calls')
+    expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined|0 DM messages/)
+  })
+
   it('shows a reactions column on the emoji scene only when reactions exist', () => {
     renderRecap({ stats: full })
     goToScene(full, 'emoji')
@@ -184,14 +222,14 @@ describe('Recap', () => {
     ['app opens', { ...fixtureActivity, voice: null }, '2,311 app opens'],
     ['reactions', { ...fixtureActivity, voice: null, app: emptyActivity.app }, '912 reactions'],
   ])('leads the opening of a year without messages with %s', (_label, activity, lead) => {
-    renderRecap({ stats: { ...full, messageCount: 0, activity } })
+    renderRecap({ stats: { ...full, messageCount: 0, people: noPeople, activity } })
     const opening = screen.getByTestId('scene-opening')
     expect(opening).toHaveTextContent(lead)
     expect(opening).not.toHaveTextContent('0 messages')
   })
 
   it('falls back to a quiet line when a year has neither messages nor activity numbers', () => {
-    renderRecap({ stats: { ...full, messageCount: 0, activity: emptyActivity } })
+    renderRecap({ stats: { ...full, messageCount: 0, people: noPeople, activity: emptyActivity } })
     expect(screen.getByTestId('scene-opening')).toHaveTextContent('A quiet year on the air.')
     expect(screen.getAllByRole('button', { name: /^Scene \d+ of 3: / })).toHaveLength(3)
   })
@@ -201,7 +239,8 @@ describe('Recap', () => {
     renderRecap({ warnings: ['messages/c1/messages.json could not be read', 'activity line 4 was skipped'] })
     const toggle = screen.getByRole('button', { name: /Some parts of this package could not be read/ })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByText('activity line 4 was skipped')).not.toBeInTheDocument()
+    expect(document.getElementById(toggle.getAttribute('aria-controls') ?? '')).not.toBeNull()
+    expect(screen.getByText('activity line 4 was skipped')).not.toBeVisible()
     await user.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('messages/c1/messages.json could not be read')).toBeVisible()

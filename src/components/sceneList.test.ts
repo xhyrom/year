@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDemoAnalysis } from '../domain/demo'
 import type { PeriodStats } from '../domain/rewind'
-import { emptyActivity, fixtureActivity } from '../test/recapFixtures'
+import { emptyActivity, fixtureActivity, noPeople, voiceOnlyPeople } from '../test/recapFixtures'
 import { sceneList } from './sceneList'
 
 const base = createDemoAnalysis().years[2025]
@@ -16,7 +16,7 @@ describe('sceneList', () => {
   })
 
   it('drops message scenes for a year with activity but no messages', () => {
-    expect(ids({ ...full, messageCount: 0 })).toEqual(['opening', 'on-air', 'screen-time', 'achievements', 'archetype'])
+    expect(ids({ ...full, messageCount: 0, people: noPeople })).toEqual(['opening', 'on-air', 'screen-time', 'achievements', 'archetype'])
   })
 
   it('drops activity scenes without activity', () => {
@@ -31,6 +31,10 @@ describe('sceneList', () => {
   })
 
   it('keeps opening, achievements and archetype when activity holds only unknown or zero parts', () => {
-    expect(ids({ ...full, messageCount: 0, activity: emptyActivity })).toEqual(['opening', 'achievements', 'archetype'])
+    expect(ids({ ...full, messageCount: 0, people: noPeople, activity: emptyActivity })).toEqual(['opening', 'achievements', 'archetype'])
+  })
+
+  it('keeps the people scene for a sidekick known only from calls in a year without messages', () => {
+    expect(ids({ ...full, messageCount: 0, people: voiceOnlyPeople })).toEqual(['opening', 'people', 'on-air', 'screen-time', 'achievements', 'archetype'])
   })
 })

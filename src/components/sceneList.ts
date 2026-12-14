@@ -25,7 +25,7 @@ function hasMessages(stats: PeriodStats): boolean {
 
 function hasPeople(stats: PeriodStats): boolean {
   const { sidekick, crews, split } = stats.people
-  return hasMessages(stats) && (sidekick !== null || crews.length > 0 || split.dms > 0 || split.groups > 0)
+  return sidekick !== null || crews.length > 0 || split.dms + split.groups > 0
 }
 
 export function hasVoice(activity: ActivityStats | null): activity is ActivityStats & { voice: NonNullable<ActivityStats['voice']> } {

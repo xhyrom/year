@@ -186,10 +186,10 @@
 .moment-new { margin-top: 1rem; color: var(--muted); font-size: .75rem; }
 .screen-time-scene { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 1.5rem 3rem; align-items: end; }
 .screen-time-scene .scene-heading, .screen-devices, .screen-counters { grid-column: 1 / -1; }
-.screen-opens { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
-.screen-opens > strong { font-family: var(--display); font-size: clamp(4.5rem, 10vw, 8.5rem); color: var(--cobalt); letter-spacing: -.08em; line-height: .85; }
-.screen-opens > span { font-size: 1.2rem; display: grid; gap: .3rem; }
-.screen-opens small { color: var(--muted); font-size: .75rem; }
+.screen-lead { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.screen-lead > strong { font-family: var(--display); font-size: clamp(4.5rem, 10vw, 8.5rem); color: var(--cobalt); letter-spacing: -.08em; line-height: .85; }
+.screen-lead > span { font-size: 1.2rem; display: grid; gap: .3rem; }
+.screen-lead small { color: var(--muted); font-size: .75rem; }
 .screen-session { background: var(--mint); border: 1px solid var(--ink); padding: 1.1rem 1.3rem; display: grid; gap: .2rem; }
 .screen-session > span { font-size: .75rem; }
 .screen-session strong { font-family: var(--display); font-size: 2.8rem; line-height: 1; letter-spacing: -.05em; }
@@ -203,7 +203,9 @@
 .screen-counters > div { display: grid; border-left: 1px solid var(--line); padding-left: 1rem; }
 .screen-counters span { color: var(--muted); font-size: .7rem; }
 .screen-counters strong { font-family: var(--display); font-size: 1.6rem; }
-.screen-counters strong.is-unknown { color: var(--muted); font-family: var(--body); font-size: .9rem; font-weight: 600; padding-top: .55rem; }
+.screen-time-scene strong.is-unknown { color: var(--muted); font-family: var(--body); font-size: .9rem; font-weight: 600; letter-spacing: 0; }
+.screen-counters strong.is-unknown { padding-top: .55rem; }
+.screen-lead-unknown { color: var(--muted); font-size: .85rem; }
 .reaction-total { margin: .8rem 0 .4rem; font-size: .8rem; }
 .reaction-total strong { font-family: var(--display); font-size: 2rem; color: var(--cobalt); margin-right: .3rem; }
 .reaction-column .rank-row strong { font-size: 1.4rem; }
@@ -245,4 +247,4 @@
 }
 @media (max-width: 850px) { .opening-scene { grid-template-columns: 1fr 280px; gap: 1rem; }.volume-scene { display: block; }.volume-facts { margin-top: 2rem; }.archetype-reveal { grid-template-columns: 1fr 310px; gap: 2rem; }.customize-row { grid-template-columns: 1fr; gap: 1rem; }.achievement-layout { grid-template-columns: 170px 1fr; gap: 1.5rem; }.level-stamp { height: 190px; } }
 @media (max-width: 650px) { .recap-shell { min-height: calc(100svh - 122px); }.recap-rail { padding: .6rem 1rem; }.recap-progress { flex: 1; }.recap-progress button { flex: 1; }.recap-progress button i { width: 100%; }.recap-progress button[aria-current='step'] i { width: 100%; }.skip-button span { display: none; }.skip-button { font-size: .6rem; }.scene { padding: 2rem 1.1rem; }.opening-scene, .archetype-reveal { grid-template-columns: 1fr; }.opening-copy h1 { font-size: 3.8rem; }.opening-mascot { width: 240px; margin-top: 1rem; }.hand-note { left: -5%; top: 5%; font-size: .62rem; }.opening-signal { margin-top: 1rem; }.recap-progress + .skip-button { max-width: 100px; }.recap-controls { padding: .7rem 1rem; position: sticky; bottom: 0; background: rgba(244,248,249,.95); backdrop-filter: blur(10px); }.recap-controls .button { min-width: 0; padding: .7rem; }.volume-number strong { font-size: 5.5rem; }.volume-facts { gap: .8rem; flex-wrap: wrap; }.volume-facts strong { font-size: 1.3rem; }.place-rankings { grid-template-columns: 1fr; gap: 1rem; }.place-orbit { width: 210px; height: 210px; }.rhythm-feature { align-items: flex-start; flex-direction: column; gap: .5rem; }.rhythm-feature strong { font-size: 5rem; }.frequency-chart { height: 140px; gap: 2px; }.emoji-hero > span { font-size: 6rem; }.emoji-runners > div { min-width: 45%; }.achievement-layout { grid-template-columns: 1fr; }.level-stamp { width: 180px; }.archetype-copy h2 { font-size: 4.5rem; }.archetype-mascot { width: min(75vw,310px); justify-self: center; }.archetype-stats { gap: 1.1rem; }.scene-heading h2 { font-size: 2.7rem; } }
-@media (max-width: 650px) { .people-scene, .on-air-scene, .habits-scene, .screen-time-scene { grid-template-columns: 1fr; }.sidekick-field { transform: none; }.moment-timeline { grid-template-columns: 1fr; }.moment-marker:last-child { padding-left: 0; text-align: left; }.habit-row { grid-template-columns: minmax(0, 1fr) 70px 50px 32px; gap: .6rem; }.schedule-row { grid-template-columns: 24px minmax(0, 1fr) 70px 50px; gap: .6rem; }.on-air-total > strong { font-size: 5rem; }.screen-opens > strong { font-size: 4.5rem; } }
+@media (max-width: 650px) { .people-scene, .on-air-scene, .habits-scene, .screen-time-scene { grid-template-columns: 1fr; }.sidekick-field { transform: none; }.moment-timeline { grid-template-columns: 1fr; }.moment-marker:last-child { padding-left: 0; text-align: left; }.habit-row { grid-template-columns: minmax(0, 1fr) 70px 50px 32px; gap: .6rem; }.schedule-row { grid-template-columns: 24px minmax(0, 1fr) 70px 50px; gap: .6rem; }.on-air-total > strong { font-size: 5rem; }.screen-lead > strong { font-size: 4.5rem; } }
