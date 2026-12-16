@@ -1,7 +1,7 @@
 import { createActivityAccumulator } from '../domain/activityStats'
 import type { ActivityAccumulator } from '../domain/activityStats'
 import { dmNameFromIndex } from '../domain/people'
-import { buildPrivateInsights, findAdTraits } from '../domain/privateInsights'
+import { buildPrivateInsights, findAdTraits, hasAdsFolder } from '../domain/privateInsights'
 import { createStatsAccumulator } from '../domain/statistics'
 import type { StatsAccumulator } from '../domain/statistics'
 import type { AnalysisResult, ChannelMeta, Profile, RewindMessage } from '../domain/rewind'
@@ -45,6 +45,13 @@ function parseJson(value: string): unknown {
 
 function parseOptionalJson(value: string, warnings: string[], label: string): unknown {
   try { return parseJsonText(value) } catch {
+    warnings.push(`${label} could not be read; continuing without it.`)
+    return null
+  }
+}
+
+async function parseOptionalEntry(entry: PackageEntry, warnings: string[], label: string): Promise<unknown> {
+  try { return parseJsonText(await entry.text()) } catch {
     warnings.push(`${label} could not be read; continuing without it.`)
     return null
   }
@@ -182,7 +189,7 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
   let serversNow: number | null = null
   const serversEntry = locate(layout.serversIndex)
   if (serversEntry) {
-    const index = parseOptionalJson(await serversEntry.text(), warnings, 'Server index')
+    const index = await parseOptionalEntry(serversEntry, warnings, 'Server index')
     if (isRecord(index) && !Array.isArray(index)) {
       const record = asRecord(index)
       serversNow = Object.keys(record).length
@@ -192,7 +199,7 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
   for (const path of layout.guilds) {
     const entry = locate(path)
     if (!entry) continue
-    const guild = asRecord(parseOptionalJson(await entry.text(), warnings, 'Server file'))
+    const guild = asRecord(await parseOptionalEntry(entry, warnings, 'Server file'))
     const id = firstString(guild, ['id'])
     const name = firstString(guild, ['name'])
     if (id && name && !serverNames.has(id)) serverNames.set(id, name)
@@ -212,7 +219,7 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
       warnings.push('Activity data could not be read; the recap continues without it.')
     }
   }
-  if (layout.activity.ignoredFolders.length > 0) {
+  if (layout.activity.ignoredFolders.length > 0 && activity === null) {
     warnings.push(`Activity found in ${layout.activity.ignoredFolders.join(', ')}, which this version does not recognize.`)
   }
 
@@ -233,8 +240,7 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
   }
   const adFiles: { path: string; json: unknown }[] = []
   for (const adEntry of uniqueEntries) {
-    const folders = adEntry.path.split('/').slice(0, -1)
-    if (!adEntry.path.toLowerCase().endsWith('.json') || !folders.some((folder) => folder.toLowerCase().includes('ads'))) continue
+    if (!adEntry.path.toLowerCase().endsWith('.json') || !hasAdsFolder(adEntry.path)) continue
     try { adFiles.push({ path: adEntry.path, json: parseJsonText(await adEntry.text()) }) } catch { /* optional data */ }
   }
   const privateInsights = buildPrivateInsights({

@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { BlobReader, TextWriter, ZipReader } from '@zip.js/zip.js'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createDemoAnalysis } from '../../domain/demo'
 import { deriveArchetype } from '../../domain/archetypes'
 import { defaultMascotFor } from '../../domain/mascot'
@@ -14,7 +15,10 @@ import { CardArtwork } from './cards'
 import { CardStudio } from './CardStudio'
 
 vi.mock('../../export/png', () => ({ exportCardPng: vi.fn(), downloadBlob: vi.fn() }))
-vi.mock('../../export/zip', () => ({ exportCardsZip: vi.fn() }))
+vi.mock('../../export/zip', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../export/zip')>()
+  return { exportCardsZip: vi.fn(actual.exportCardsZip) }
+})
 
 // The demo has voice; these tests need a year without activity as the baseline.
 const stats: PeriodStats = { ...createDemoAnalysis().years[2025], activity: null }
@@ -27,14 +31,41 @@ const formats: CardFormat[] = ['story', 'portrait', 'square']
 const renderCard = (cardStats: PeriodStats, template: CardTemplateId, format: CardFormat = 'story', showNames = false, palette: StudioPalette = 'cobalt') =>
   within(render(<CardArtwork stats={cardStats} archetype={deriveArchetype(cardStats)} options={{ template, format, palette, showNames, avatar: mascot }} />).container).getByTestId('card-artwork')
 
+const privateSentinels = ['AGE_GROUP_PRIVATE_FIXTURE', 'INFERRED_PRIVATE_FIXTURE', '31,337.77 PRIVATE_SPEND', 'Private ad trait', 'ACCOUNT_COUNT_5150']
+function periodStatsWithPrivateSentinels(): PeriodStats {
+  const base = createDemoAnalysis().years[2025]
+  return {
+    ...base,
+    profile: { ...base.profile, displayName: privateSentinels[0], username: privateSentinels[1] },
+    topServers: base.topServers.map((item, index) => index === 0 ? { ...item, label: privateSentinels[2] } : item),
+    topConversations: base.topConversations.map((item, index) => index === 0 ? { ...item, label: privateSentinels[3] } : item),
+    habits: { ...base.habits, mostMentioned: { id: '5150', label: privateSentinels[4], count: 4 } },
+    activity: fixtureActivity,
+    people: distinctivePeople,
+  }
+}
+
+beforeAll(() => {
+  if (!Blob.prototype.arrayBuffer) {
+    Object.defineProperty(Blob.prototype, 'arrayBuffer', { configurable: true, value: function (this: Blob) {
+      return new Promise<ArrayBuffer>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result as ArrayBuffer)
+        reader.onerror = () => reject(reader.error)
+        reader.readAsArrayBuffer(this)
+      })
+    } })
+  }
+})
+
 beforeEach(() => {
   vi.mocked(exportCardPng).mockReset().mockImplementation(async (_element, options) => new Blob([options.template]))
-  vi.mocked(exportCardsZip).mockReset().mockResolvedValue(new Blob(['zip']))
+  vi.mocked(exportCardsZip).mockClear()
   vi.mocked(downloadBlob).mockReset()
 })
 
 describe('CardStudio', () => {
-  it('offers four distinct compositions and all three export formats', async () => {
+  it('offers the four base templates and all three export formats without activity', async () => {
     const user = userEvent.setup()
     renderStudio()
     const templates: [string, CardTemplateId][] = [['Design Signal Portrait', 'portrait'], ['Design Frequency', 'frequency'], ['Design Orbit', 'orbit'], ['Design Field Report', 'report']]
@@ -123,7 +154,7 @@ describe('CardStudio', () => {
     await user.click(screen.getByRole('button', { name: /Download all 5 cards/ }))
     expect(exportCardsZip).toHaveBeenCalledOnce()
     expect(vi.mocked(exportCardsZip).mock.calls[0][0].map((record) => record.name)).toEqual(['portrait', 'frequency', 'orbit', 'report', 'crew'].map((template) => `rewind-2025-${template}-story.png`))
-    expect(downloadBlob).toHaveBeenCalledWith(expect.any(Blob), 'rewind-2025-story-cards.zip')
+    await waitFor(() => expect(downloadBlob).toHaveBeenCalledWith(expect.any(Blob), 'rewind-2025-story-cards.zip'))
   })
 
   it('hides every real name on every available card and format when names are off', () => {
@@ -142,6 +173,7 @@ describe('CardStudio', () => {
   it('shows the real names on on air and crew only when names are on', () => {
     expect(renderCard(named, 'crew', 'story', true).textContent).toContain('Zephyrine')
     expect(renderCard(named, 'crew', 'story', true).textContent).toContain('Lantern Club')
+    expect(renderCard(named, 'crew', 'story', true).textContent).toContain('you mention Ottoline most')
     expect(renderCard(named, 'on-air', 'story', true).textContent).toContain('Weekend Crew')
   })
 
@@ -168,6 +200,8 @@ describe('CardStudio', () => {
     const group = within(card).getByTestId('crew-group')
     expect(group.textContent).toContain('Crew 1')
     expect(group.textContent).toContain('210')
+    expect(group.textContent).toContain('you mention one member most')
+    expect(group.textContent).not.toContain('you mention Member most')
     expect(within(group).getAllByTestId('crew-member').map((member) => member.textContent)).toEqual(['Member 1', 'Member 2', 'Member 3'])
     expect(card.textContent).not.toContain('Crew 2')
   })
@@ -192,19 +226,31 @@ describe('CardStudio', () => {
     expect(reactionsOnly).toContain('Reactions912')
   })
 
-  it('never renders a private value on any card', () => {
-    const analysis = createDemoAnalysis()
-    analysis.privateInsights = {
-      years: { 2025: { spend: [{ currency: 'EUR', amount: 31337.77, count: 4 }], counters: { notificationClicks: 4242, appCrashes: 77, logins: 31, captchas: 2, emailsOpened: 8, nitroUpsells: 9, messagesReported: 1 } } },
-      allTime: { spend: [{ currency: 'EUR', amount: 31337.77, count: 4 }], counters: null },
-      ageSignals: { estimatedAgeGroup: 'AGE_GROUP_PRIVATE_FIXTURE', inferredAgeGroup: 'INFERRED_PRIVATE_FIXTURE' },
-      adTraits: ['Private ad trait'],
-      account: { friends: 5150, blocked: 3, connections: [] },
-    }
-    const year = { ...analysis.years[2025], activity: fixtureActivity, people: distinctivePeople }
+  it('never renders PeriodStats private sentinels or real names when names are off', () => {
+    const year = periodStatsWithPrivateSentinels()
     for (const template of availableTemplates(year)) for (const format of formats) {
-      const card = renderCard(year, template, format, true)
-      for (const value of ['31,337', '31337', 'AGE_GROUP_PRIVATE_FIXTURE', 'INFERRED_PRIVATE_FIXTURE', 'Private ad trait', '4,242', '5,150']) expect(card.textContent, `${template} ${format}`).not.toContain(value)
+      const card = renderCard(year, template, format, false)
+      for (const value of [...privateSentinels, ...distinctiveNames]) expect(card.textContent, `${template} ${format} leaks ${value}`).not.toContain(value)
     }
+  })
+
+  it('keeps PeriodStats private sentinels and real names out of every exported ZIP entry', async () => {
+    const user = userEvent.setup()
+    const year = periodStatsWithPrivateSentinels()
+    vi.mocked(exportCardPng).mockImplementation(async (element) => new Blob([element.textContent ?? '']))
+    render(<CardStudio stats={year} archetype={deriveArchetype(year)} mascot={mascot} onBack={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: /Download all 6 cards/ }))
+    await waitFor(() => expect(downloadBlob).toHaveBeenCalledOnce())
+
+    const zip = vi.mocked(downloadBlob).mock.calls[0][0] as Blob
+    const reader = new ZipReader(new BlobReader(zip))
+    const entries = await reader.getEntries()
+    expect(entries).toHaveLength(6)
+    for (const entry of entries) {
+      if (entry.directory) continue
+      const contents = await entry.getData!(new TextWriter())
+      for (const value of [...privateSentinels, ...distinctiveNames]) expect(contents, `${entry.filename} leaks ${value}`).not.toContain(value)
+    }
+    await reader.close()
   })
 })

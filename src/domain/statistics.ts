@@ -115,7 +115,7 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
   let nightCount = 0
   const habits: HabitStats = {
     questionMessages: 0, laughMessages: 0, capsMessages: 0, linkMessages: 0, gifMessages: 0, topDomains: [],
-    lengthBuckets: [0, 0, 0, 0, 0], longestMessageWords: 0, mentionCount: 0, everyoneMentions: 0,
+    lengthBuckets: [0, 0, 0, 0, 0], longestMessageWords: 0, mentionCount: 0, everyoneMentions: 0, mostMentioned: null,
   }
   const domains = new Map<string, number>()
   const hourSlots = new Map<string, number>()
@@ -212,6 +212,12 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
       .map(([domain, count]) => ({ domain, count }))
       .sort((a, b) => b.count - a.count || a.domain.localeCompare(b.domain))
       .slice(0, 5)
+    const mostMentionedEntry = [...mentionsByUser.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]
+    const mostMentioned = mostMentionedEntry ? {
+      id: mostMentionedEntry[0],
+      label: context?.personNames?.get(mostMentionedEntry[0]) ?? 'Someone you mention a lot',
+      count: mostMentionedEntry[1],
+    } : null
     const newConversations = [...conversations.keys()].filter((id) => context?.firstYearByChannel?.get(id) === year).length
     const newServers = [...servers.keys()].filter((id) => context?.firstYearByGuild?.get(id) === year).length
     const share = (count: number) => messageCount ? count / messageCount : 0
@@ -251,7 +257,7 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
       topConversations: rankedItems(conversations).slice(0, 10),
       topServers: rankedItems(servers).slice(0, 10),
       topEmojis: topEmojis.slice(0, 10),
-      habits: { ...habits, lengthBuckets: [...habits.lengthBuckets] as HabitStats['lengthBuckets'], topDomains },
+      habits: { ...habits, lengthBuckets: [...habits.lengthBuckets] as HabitStats['lengthBuckets'], topDomains, mostMentioned },
       moments: {
         firstMessage: first?.place ?? null,
         lastMessage: last?.place ?? null,
@@ -270,6 +276,7 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
         voiceMinutesByChannel,
         messageCount,
         split: { servers: share(kindCounts.guild), dms: share(kindCounts.dm), groups: share(kindCounts.group) },
+        voiceSplit: context?.activity?.voiceSplit ?? null,
       }),
       activity: context?.activity?.stats ?? null,
     }

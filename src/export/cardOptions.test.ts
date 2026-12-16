@@ -5,7 +5,12 @@ import { distinctiveNames, distinctivePeople, emptyActivity, fixtureActivity, no
 import { CARD_DIMENSIONS, availableTemplates, cardFileName, presentableStats } from './cardOptions'
 
 const base = createDemoAnalysis().years[2025]
-const named: PeriodStats = { ...base, activity: fixtureActivity, people: distinctivePeople }
+const named: PeriodStats = {
+  ...base,
+  activity: fixtureActivity,
+  people: distinctivePeople,
+  habits: { ...base.habits, mostMentioned: { id: 'zeph-id', label: 'Zephyrine', count: 9 } },
+}
 
  describe('Card options and privacy', () => {
   it('uses exact social PNG dimensions', () => {
@@ -37,6 +42,7 @@ const named: PeriodStats = { ...base, activity: fixtureActivity, people: distinc
   it('anonymises the sidekick, crews, members, voice places and moment places', () => {
     const safe = presentableStats(named, false)
     expect(safe.people.sidekick).toMatchObject({ id: 'sidekick', label: 'Your sidekick', dmMessages: 120, dmVoiceMinutes: 300, mentions: 9 })
+    expect(safe.habits.mostMentioned).toMatchObject({ label: 'Someone', count: 9 })
     expect(safe.people.crews.map((crew) => crew.label)).toEqual(['Crew 1', 'Crew 2'])
     expect(safe.people.crews.map((crew) => crew.id)).toEqual(['crew-0', 'crew-1'])
     expect(safe.people.crews[0].members).toEqual(['Member 1', 'Member 2', 'Member 3'])

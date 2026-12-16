@@ -129,6 +129,7 @@
 .crew-lead strong { font-family: var(--display); font-size: 1.6rem; letter-spacing: -.03em; color: var(--cobalt); }
 .crew-lead small { color: var(--muted); font-size: .72rem; }
 .crew-lead p { font-size: .78rem; line-height: 1.5; margin-top: .2rem; }
+.split-label { display: block; margin-bottom: .4rem; font-size: .75rem; }
 .split-bar { display: flex; height: 14px; border: 1px solid var(--ink); }
 .split-bar i { display: block; flex-basis: 0; }
 .split-strip p { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-top: .6rem; font-size: .75rem; }

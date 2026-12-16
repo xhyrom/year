@@ -62,6 +62,20 @@ describe('readActivityStream', () => {
     expect(progress.at(-1)).toEqual({ stage: 'activity', current: lines.length, total: lines.length })
   })
 
+  it('counts corrupt nonempty lines rejected by the type prefilter', async () => {
+    const corrupt = [
+      'not json',
+      '{"timestamp":"2025-03-01T12:00:00.000Z"}',
+      '{"event_type":42,"timestamp":"2025-03-01T12:00:00.000Z"}',
+      '{"event_type":"app_opened","timestamp":',
+      '{"event_type":"voice_quality","timestamp":"2025-03-01T12:00:00.000Z"}',
+    ].join('\n')
+    const result = await readActivityStream([entry('corrupt', corrupt)], () => {})
+    expect(result.invalid.get('unknown')).toBe(3)
+    expect(result.invalid.get('app_opened')).toBe(1)
+    expect(result.invalid.get('voice_quality')).toBeUndefined()
+  })
+
   it('falls back to text() without stream', async () => {
     const events: ActivityEvent[] = []
     const plain: PackageEntry = { path: 'a', text: async () => lines, bytes: async () => new Uint8Array() }

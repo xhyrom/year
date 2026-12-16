@@ -1,10 +1,10 @@
 import type { ActivityEvent, ActivityEventType } from '../import/activityEvents'
 import { nightMinutes, pairAppSessions, pairVoiceSessions, unionMinutes } from './intervals'
 import type { AppEdge, Interval, VoiceEdge } from './intervals'
-import type { ActivityStats, ChannelMeta, PrivateCounters, RankedEmoji, RankedItem } from './rewind'
+import type { ActivityStats, ChannelMeta, ConversationSplit, PrivateCounters, RankedEmoji, RankedItem } from './rewind'
 import { channelLabel } from './statistics'
 
-export interface ActivityYear { stats: ActivityStats; voiceMinutesByChannel: Map<string, number> | null }
+export interface ActivityYear { stats: ActivityStats; voiceMinutesByChannel: Map<string, number> | null; voiceSplit: ConversationSplit | null }
 
 export interface ActivityContext {
   seenTypes: Set<string>
@@ -109,11 +109,12 @@ export function createActivityAccumulator(ctx: ActivityContext): ActivityAccumul
     return { id, label: channelLabel(channel, id), kind: channel?.type ?? 'unknown' }
   }
 
-  const voiceFor = (year: number): { voice: ActivityStats['voice']; byChannel: Map<string, number> | null } => {
-    if (!seen('join_voice_channel', 'leave_voice_channel')) return { voice: null, byChannel: null }
+  const voiceFor = (year: number): { voice: ActivityStats['voice']; byChannel: Map<string, number> | null; split: ConversationSplit | null } => {
+    if (!seen('join_voice_channel', 'leave_voice_channel')) return { voice: null, byChannel: null, split: null }
     const sessions = voiceSessions().filter((session) => yearOf(session.start) === year)
     const byChannel = new Map<string, number>()
     const places = new Map<string, RankedItem>()
+    const split = { servers: 0, dms: 0, groups: 0 }
     const days = new Set<string>()
     let minutes = 0
     let night = 0
@@ -126,6 +127,9 @@ export function createActivityAccumulator(ctx: ActivityContext): ActivityAccumul
       if (session.channelId) byChannel.set(session.channelId, (byChannel.get(session.channelId) ?? 0) + length)
       if (!longest || length > longest.minutes) longest = { minutes: length, date: dayKey(session.start), start: session.start }
       const place = placeFor(session)
+      if (place.kind === 'guild') split.servers += length
+      if (place.kind === 'dm') split.dms += length
+      if (place.kind === 'group') split.groups += length
       const current = places.get(place.id) ?? { id: place.id, label: place.label, count: 0, kind: place.kind }
       current.count += length
       places.set(place.id, current)
@@ -142,6 +146,7 @@ export function createActivityAccumulator(ctx: ActivityContext): ActivityAccumul
         topPlaces,
       },
       byChannel,
+      split: minutes > 0 ? { servers: split.servers / minutes, dms: split.dms / minutes, groups: split.groups / minutes } : null,
     }
   }
 
@@ -175,7 +180,7 @@ export function createActivityAccumulator(ctx: ActivityContext): ActivityAccumul
   }
 
   const finishYear = (year: number): ActivityYear => {
-    const { voice, byChannel } = voiceFor(year)
+    const { voice, byChannel, split } = voiceFor(year)
     return {
       stats: {
         voice,
@@ -189,6 +194,7 @@ export function createActivityAccumulator(ctx: ActivityContext): ActivityAccumul
         },
       },
       voiceMinutesByChannel: byChannel,
+      voiceSplit: split,
     }
   }
 

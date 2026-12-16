@@ -72,7 +72,7 @@ Activity-based stats are **never estimated**. If the export lacks the data, the 
 - Late-night activity is **22:00–05:59** in the analyzing device's local timezone.
 - A streak is the longest sequence of calendar days with at least one message.
 - Level, rarity and archetype are playful interpretations of your own metrics, not a scientific assessment or global ranking.
-- Voice time, game time and other unavailable values are **never estimated or invented**. New metrics require reliable data in the export itself.
+- Game time and other unavailable values are **never estimated or invented**. New metrics require reliable data in the export itself.
 
 ## What Discord knows
 

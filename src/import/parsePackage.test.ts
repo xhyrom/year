@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { parsePackage } from './parsePackage'
 import type { PackageEntry } from './packageTypes'
 
@@ -100,6 +100,7 @@ describe('parsePackage', () => {
     expect(result.years[2024].activity?.voice?.minutes).toBe(30)
     expect(result.years[2024].activity?.community.serversNow).toBe(2)
     expect(result.years[2024].people.sidekick).toMatchObject({ id: 'friend', dmMessages: 0, dmVoiceMinutes: 30 })
+    expect(result.years[2024].people.voiceSplit).toEqual({ servers: 0, dms: 1, groups: 0 })
   })
 
   it('still rejects a package with neither messages nor activity', async () => {
@@ -162,6 +163,65 @@ describe('parsePackage', () => {
     ])
     expect(result.years[2025].activity?.voice?.topPlaces[0]).toMatchObject({ label: 'Guild File' })
     expect(result.years[2025].activity?.community.serversNow).toBeNull()
+  })
+
+  it('continues when the optional server index text cannot be read', async () => {
+    const brokenIndex: PackageEntry = {
+      ...entry('Servers/index.json', ''),
+      text: async () => { throw new Error('server index unavailable') },
+    }
+    const result = await parsePackage([
+      ...noTranscripts(),
+      brokenIndex,
+      entry('Servers/1234567890123456/guild.json', JSON.stringify({ id: '1234567890123456', name: 'Guild File' })),
+      shard('Activity/analytics', ['{"event_type":"app_opened","timestamp":"2025-03-01T10:00:00.000Z"}']),
+    ])
+    expect(result.yearOptions).toEqual([2025])
+    expect(result.years[2025].activity?.community.serversNow).toBeNull()
+    expect(result.warnings).toContain('Server index could not be read; continuing without it.')
+  })
+
+  it('continues without a guild name when its optional text cannot be read', async () => {
+    const brokenGuild: PackageEntry = {
+      ...entry('Servers/1234567890123456/guild.json', ''),
+      text: async () => { throw new Error('guild unavailable') },
+    }
+    const result = await parsePackage([
+      ...noTranscripts(),
+      entry('Servers/index.json', JSON.stringify({})),
+      brokenGuild,
+      shard('Activity/analytics', [
+        '{"event_type":"join_voice_channel","timestamp":"2025-03-01T10:00:00.000Z","channel_id":"v1","guild_id":"1234567890123456"}',
+        '{"event_type":"leave_voice_channel","timestamp":"2025-03-01T10:30:00.000Z","channel_id":"v1"}',
+      ]),
+    ])
+    expect(result.years[2025].activity?.voice?.minutes).toBe(30)
+    expect(result.years[2025].activity?.voice?.topPlaces[0].label).not.toBe('Guild File')
+    expect(result.warnings).toContain('Server file could not be read; continuing without it.')
+  })
+
+  it('reads only complete ads path segments when collecting optional traits', async () => {
+    const falsePositives = ['uploads', 'downloads', 'threads'].map((folder) => ({
+      ...entry(`${folder}/traits.json`, JSON.stringify([`${folder}-secret`])),
+      text: vi.fn(async () => JSON.stringify([`${folder}-secret`])),
+    }))
+    const result = await parsePackage([
+      ...packageEntries('json'),
+      ...falsePositives,
+      entry('Ads/traits.json', JSON.stringify(['gaming'])),
+    ])
+    for (const file of falsePositives) expect(file.text).not.toHaveBeenCalled()
+    expect(result.privateInsights.adTraits).toEqual(['gaming'])
+  })
+
+  it('does not warn about ignored activity folders when a recognised stream was read', async () => {
+    const result = await parsePackage([
+      ...packageEntries('json'),
+      shard('Activity/analytics', ['{"event_type":"app_opened","timestamp":"2025-03-01T10:00:00.000Z"}']),
+      shard('Activity/modeling', ['{"event_type":"app_opened","timestamp":"2025-03-01T10:00:00.000Z"}']),
+    ])
+    expect(result.activityStream).toBe('analytics')
+    expect(result.warnings.some((warning) => warning.includes('modeling'))).toBe(false)
   })
 
   it('uses relationship names for DMs without network lookups', async () => {

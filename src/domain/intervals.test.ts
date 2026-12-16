@@ -15,6 +15,17 @@ describe('pairVoiceSessions', () => {
     expect(sessions[0]).toMatchObject({ channelId: 'v1', guildId: 'g1' })
   })
 
+  it('accepts a leave at the join timestamp without consuming the next session', () => {
+    const sessions = pairVoiceSessions([
+      { join: true, time: at(10), channelId: 'v1' },
+      { join: false, time: at(10), channelId: 'v1' },
+      { join: true, time: at(10, 30), channelId: 'v1' },
+      { join: false, time: at(11), channelId: 'v1' },
+    ])
+    expect(sessions.map(minutes)).toEqual([0, 30])
+    expect(unionMinutes(sessions)).toBe(30)
+  })
+
   it('does not close a session with a leave in another channel', () => {
     expect(pairVoiceSessions([
       { join: true, time: at(10), channelId: 'v1' },

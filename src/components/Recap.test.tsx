@@ -17,8 +17,20 @@ const stats = analysis.years[2025]
 const full: PeriodStats = {
   ...stats,
   activity: fixtureActivity,
+  habits: {
+    ...stats.habits,
+    mostMentioned: { id: 'mima-id', label: 'Mima', count: 87 },
+    topDomains: [
+      { domain: 'one.example', count: 9 },
+      { domain: 'two.example', count: 8 },
+      { domain: 'three.example', count: 7 },
+      { domain: 'four.example', count: 6 },
+      { domain: 'five.example', count: 5 },
+    ],
+  },
   people: {
     ...stats.people,
+    voiceSplit: { servers: 0.5, dms: 0.3, groups: 0.2 },
     sidekick: { id: 'mima-id', label: 'Mima', score: 2400, dmMessages: 1204, dmVoiceMinutes: 120, mentions: 87, groupMessages: 640, groupVoiceMinutes: 60 },
     crews: [{ id: 'weekend', label: 'Weekend Crew', members: ['Mima', 'Oskar', 'Tess'], messages: 640, share: 0.2, voiceMinutes: 3000, topMention: 'Oskar', busiestHour: 21 }],
   },
@@ -123,6 +135,18 @@ describe('Recap', () => {
     expect(scene).not.toHaveTextContent('2,400')
     expect(scene).toHaveTextContent('Weekend Crew')
     expect(scene).toHaveTextContent('Mima, Oskar, Tess')
+    const voiceSplit = within(scene).getByTestId('voice-split')
+    expect(voiceSplit).toHaveTextContent('Voice time')
+    expect(voiceSplit).toHaveTextContent('50% servers')
+    expect(voiceSplit).toHaveTextContent('30% direct messages')
+    expect(voiceSplit).toHaveTextContent('20% group chats')
+  })
+
+  it('hides the voice split when voice shares are unavailable', () => {
+    const withoutVoiceSplit = { ...full, people: { ...full.people, voiceSplit: null } }
+    renderRecap({ stats: withoutVoiceSplit })
+    goToScene(withoutVoiceSplit, 'people')
+    expect(screen.queryByTestId('voice-split')).not.toBeInTheDocument()
   })
 
   it('shows voice hours, the longest call and the top place on air', () => {
@@ -217,6 +241,14 @@ describe('Recap', () => {
     expect(moments).toHaveTextContent('#side-quests')
   })
 
+  it('shows the most-mentioned person and all five top domains', () => {
+    renderRecap({ stats: full })
+    goToScene(full, 'habits')
+    const scene = screen.getByTestId('scene-habits')
+    expect(scene).toHaveTextContent('Most mentioned: Mima (87 mentions)')
+    for (const domain of full.habits.topDomains) expect(scene).toHaveTextContent(`${domain.domain} (${domain.count})`)
+  })
+
   it.each([
     ['voice hours', fixtureActivity, '128 h in voice'],
     ['app opens', { ...fixtureActivity, voice: null }, '2,311 app opens'],
@@ -259,6 +291,13 @@ describe('Recap', () => {
     expect(screen.getByText('A new export with activity data unlocks voice, reactions and screen time.')).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'What Discord knows' }))
     expect(openPrivate).toHaveBeenCalledOnce()
+  })
+
+  it('shows the unlock hint for a demo year without selected-year activity', () => {
+    const demo2024 = analysis.years[2024]
+    renderRecap({ stats: demo2024, activityStream: analysis.activityStream })
+    fireEvent.keyDown(screen.getByRole('region', { name: 'Discord Rewind' }), { key: 'End' })
+    expect(screen.getByText('A new export with activity data unlocks voice, reactions and screen time.')).toBeVisible()
   })
 
   it('does not show the unlock hint when the package has activity', () => {

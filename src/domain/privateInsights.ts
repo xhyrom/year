@@ -53,10 +53,13 @@ function account(user: UnknownRecord): PrivateInsights['account'] {
   return { friends: types(1), blocked: types(2), connections }
 }
 
+export function hasAdsFolder(path: string): boolean {
+  return path.split('/').slice(0, -1).some((folder) => folder.toLowerCase() === 'ads')
+}
+
 export function findAdTraits(entries: { path: string; json: unknown }[]): string[] | null {
   for (const { path, json } of entries) {
-    const folders = path.split('/').slice(0, -1)
-    if (!folders.some((folder) => folder.toLowerCase().includes('ads'))) continue
+    if (!hasAdsFolder(path)) continue
     const values = Array.isArray(json) ? json : typeof json === 'object' && json !== null ? Object.values(json) : []
     const traits = values.filter((value): value is string => typeof value === 'string' && value.trim() !== '')
     if (traits.length > 0) return traits

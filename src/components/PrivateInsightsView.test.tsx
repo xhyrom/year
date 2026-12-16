@@ -17,9 +17,9 @@ const insights: PrivateInsights = {
 }
 const empty: PrivateInsights = { years: {}, allTime: { spend: [], counters: null }, ageSignals: null, adTraits: null, account: null }
 
-function renderView(data = insights, year = 2025) {
+function renderView(data = insights, year = 2025, source: 'demo' | 'package' = 'package') {
   const props = { onBack: vi.fn(), onOpenStudio: vi.fn() }
-  const view = render(<PrivateInsightsView insights={data} year={year} {...props} />)
+  const view = render(<PrivateInsightsView insights={data} year={year} source={source} {...props} />)
   return { ...view, ...props }
 }
 
@@ -38,6 +38,14 @@ describe('PrivateInsightsView', () => {
     expect(within(spend).getByText(gbp('USD', 5), { selector: '[data-column="year"]' })).toBeInTheDocument()
   })
 
+  it('shows different selected-year and all-time payment counts', () => {
+    renderView()
+    const spend = screen.getByRole('region', { name: 'Spend' })
+    const euro = within(spend).getByText('EUR').closest('tr')!
+    expect(euro.querySelector('[data-column="year"]')).toHaveTextContent('3 payments')
+    expect(euro.querySelector('[data-column="all-time"]')).toHaveTextContent('4 payments')
+  })
+
   it('shows unknown for null counters and real zeros', () => {
     renderView()
     const counterRegion = screen.getByRole('region', { name: 'Activity counters' })
@@ -50,12 +58,21 @@ describe('PrivateInsightsView', () => {
   it('shows age signals with explanations, account counts and ad traits', () => {
     renderView()
     expect(screen.getByText('Estimated age group')).toBeInTheDocument()
-    expect(screen.getByText('Inferred age group — Discord\'s model guess used for safety.')).toBeInTheDocument()
+    expect(screen.getByText('Discord\'s model guess used for safety.')).toBeInTheDocument()
+    expect(screen.queryByText('Inferred age group — Discord\'s model guess used for safety.')).not.toBeInTheDocument()
     expect(screen.getByText('25-34')).toBeInTheDocument()
     const account = screen.getByRole('region', { name: 'Account' })
     expect(within(account).getByText('Friends').closest('div')).toHaveTextContent('42')
     expect(within(account).getByText('steam').closest('li')).toHaveTextContent('2')
     expect(within(screen.getByRole('region', { name: 'Ad traits' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Gaming', 'Music'])
+  })
+
+  it('labels fictional account values only for the demo', () => {
+    const { rerender, onBack, onOpenStudio } = renderView(insights, 2025, 'demo')
+    const notice = 'This is a demo. These account values are fictional.'
+    expect(screen.getByText(notice)).toBeInTheDocument()
+    rerender(<PrivateInsightsView insights={insights} year={2025} source="package" onBack={onBack} onOpenStudio={onOpenStudio} />)
+    expect(screen.queryByText(notice)).not.toBeInTheDocument()
   })
 
   it('omits every block whose source is null and explains why', () => {
@@ -68,7 +85,7 @@ describe('PrivateInsightsView', () => {
     const { rerender, onBack, onOpenStudio } = renderView(insights, 2025)
     const notificationRow = () => within(screen.getByRole('region', { name: 'Activity counters' })).getByText('Notification clicks').closest('tr')!
     expect(notificationRow()).toHaveTextContent('1,200')
-    rerender(<PrivateInsightsView insights={insights} year={2024} onBack={onBack} onOpenStudio={onOpenStudio} />)
+    rerender(<PrivateInsightsView insights={insights} year={2024} source="package" onBack={onBack} onOpenStudio={onOpenStudio} />)
     expect(notificationRow()).toHaveTextContent('40')
     expect(screen.getAllByRole('columnheader', { name: '2024' })).toHaveLength(2)
   })

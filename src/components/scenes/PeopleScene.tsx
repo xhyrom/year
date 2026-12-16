@@ -1,5 +1,5 @@
 import { formatDuration, messageWord } from '../../domain/format'
-import type { PersonScore } from '../../domain/rewind'
+import type { ConversationSplit, PersonScore } from '../../domain/rewind'
 import type { SceneProps } from '../recapScenes'
 
 const number = new Intl.NumberFormat('en-GB')
@@ -17,8 +17,21 @@ export function sidekickParts(person: PersonScore): string[] {
   ].filter((part): part is string => part !== null)
 }
 
+function SplitStrip({ split, label, testId }: { split: ConversationSplit; label?: string; testId?: string }) {
+  const segments = [
+    { key: 'servers', label: 'servers', share: split.servers },
+    { key: 'dms', label: 'direct messages', share: split.dms },
+    { key: 'groups', label: 'group chats', share: split.groups },
+  ]
+  return <div className="split-strip" data-testid={testId}>
+    {label && <strong className="split-label">{label}</strong>}
+    <div className="split-bar" aria-hidden="true">{segments.map((segment) => <i key={segment.key} className={`split-${segment.key}`} style={{ flexGrow: segment.share }} />)}</div>
+    <p>{segments.map((segment) => <span key={segment.key}><i className={`split-${segment.key}`} />{percent(segment.share)} {segment.label}</span>)}</p>
+  </div>
+}
+
 export function PeopleScene({ stats }: SceneProps) {
-  const { sidekick, crews, split } = stats.people
+  const { sidekick, crews, split, voiceSplit } = stats.people
   const [crew] = crews
   const crewFacts = crew ? [
     crew.messages > 0 ? `${number.format(crew.messages)} ${messageWord(crew.messages)} from you, ${percent(crew.share)} of your year` : null,
@@ -26,12 +39,6 @@ export function PeopleScene({ stats }: SceneProps) {
     crew.topMention ? `you mention ${crew.topMention} most` : null,
     crew.busiestHour !== null ? `busiest at ${hourLabel(crew.busiestHour)}` : null,
   ].filter((fact): fact is string => fact !== null) : []
-  const segments = [
-    { key: 'servers', label: 'servers', share: split.servers },
-    { key: 'dms', label: 'direct messages', share: split.dms },
-    { key: 'groups', label: 'group chats', share: split.groups },
-  ]
-
   return (
     <div className="scene people-scene" data-testid="scene-people">
       <div className="scene-heading"><p className="scene-index">Your people</p><h2>Who you kept close</h2><p>Only what you sent counts here: your messages, your mentions and your calls.</p></div>
@@ -45,10 +52,8 @@ export function PeopleScene({ stats }: SceneProps) {
           {crews.slice(1, 3).map((item, index) => <div className="rank-row" key={item.id}><span>{String(index + 2).padStart(2, '0')}</span><strong>{item.label}</strong><small>{number.format(item.messages)}</small></div>)}
         </> : <p className="quiet-copy">No group chats this year.</p>}
       </div>
-      {split.servers + split.dms + split.groups > 0 && <div className="split-strip">
-        <div className="split-bar" aria-hidden="true">{segments.map((segment) => <i key={segment.key} className={`split-${segment.key}`} style={{ flexGrow: segment.share }} />)}</div>
-        <p>{segments.map((segment) => <span key={segment.key}><i className={`split-${segment.key}`} />{percent(segment.share)} {segment.label}</span>)}</p>
-      </div>}
+      {split.servers + split.dms + split.groups > 0 && <SplitStrip split={split} />}
+      {voiceSplit !== null && <SplitStrip split={voiceSplit} label="Voice time" testId="voice-split" />}
     </div>
   )
 }

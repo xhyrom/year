@@ -34,22 +34,25 @@ function parseTime(value: unknown): number {
 export function parseActivityLine(line: string): ActivityEvent | 'skip' | 'invalid' {
   const text = line.charCodeAt(0) === 0xfeff ? line.slice(1) : line
   const type = TYPE_PATTERN.exec(text)?.[1]
-  if (!type || !wanted.has(type)) return 'skip'
+  if (type && !wanted.has(type)) return 'skip'
   let record: Record<string, unknown>
   try {
     const parsed: unknown = JSON.parse(text)
-    if (typeof parsed !== 'object' || parsed === null) return 'invalid'
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return 'invalid'
     record = parsed as Record<string, unknown>
   } catch {
     return 'invalid'
   }
+  const recordType = record.event_type
+  if (typeof recordType !== 'string') return 'invalid'
+  if (!wanted.has(recordType)) return 'skip'
   const time = parseTime(record.timestamp)
   if (Number.isNaN(time)) return 'invalid'
   const channelId = idString(record.channel_id)
   const emojiName = typeof record.emoji_name === 'string' && record.emoji_name ? record.emoji_name : undefined
-  if ((type === 'join_voice_channel' || type === 'leave_voice_channel') && !channelId) return 'invalid'
-  if (type === 'add_reaction' && !emojiName) return 'invalid'
-  const event: ActivityEvent = { type: type as ActivityEventType, time }
+  if ((recordType === 'join_voice_channel' || recordType === 'leave_voice_channel') && !channelId) return 'invalid'
+  if (recordType === 'add_reaction' && !emojiName) return 'invalid'
+  const event: ActivityEvent = { type: recordType as ActivityEventType, time }
   const guildId = idString(record.guild_id)
   if (guildId) event.guildId = guildId
   if (channelId) event.channelId = channelId

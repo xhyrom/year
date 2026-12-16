@@ -93,13 +93,13 @@ const SEATS = 8
 /** Display names run from 2 to 32 characters; step the type down so long ones wrap at words, not mid-word. */
 const nameSize = (label: string) => label.length > 16 ? 'name-l' : label.length > 8 ? 'name-m' : undefined
 
-function CrewTable({ crew, alone }: { crew: CrewStats; alone: boolean }) {
+function CrewTable({ crew, alone, showNames }: { crew: CrewStats; alone: boolean; showNames: boolean }) {
   const overflow = crew.members.length > SEATS ? crew.members.length - (SEATS - 1) : 0
   const seated = overflow ? crew.members.slice(0, SEATS - 1) : crew.members
   const facts = [
     `${number.format(crew.messages)} ${messageWord(crew.messages)} from you`,
     crew.voiceMinutes ? `${formatDuration(crew.voiceMinutes)} on calls` : null,
-    crew.topMention ? `you mention ${crew.topMention} most` : null,
+    crew.topMention ? `you mention ${showNames ? crew.topMention : 'one member'} most` : null,
   ].filter((fact): fact is string => fact !== null)
   return <section className={`crew-group${alone ? ' crew-alone' : ''}`} data-testid="crew-group">
     <div className="crew-table">
@@ -119,7 +119,7 @@ function Crew({ stats, options }: Props) {
       <dl className="crew-parts">{sidekickLedger(sidekick).map(([value, label]) => <div key={label}><dt>{value}</dt><dd>{label}</dd></div>)}</dl>
       <p className="crew-why">Counted from what you sent: messages, mentions and calls.</p>
     </section>}
-    {crew && <CrewTable crew={crew} alone={!sidekick} />}
+    {crew && <CrewTable crew={crew} alone={!sidekick} showNames={options.showNames} />}
     <Signature year={stats.year} label={stats.topServers[0]?.label ?? 'your own wave'} /></>
 }
 

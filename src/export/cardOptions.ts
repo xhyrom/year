@@ -52,6 +52,10 @@ export function presentableStats(stats: PeriodStats, showNames: boolean): Period
       label: item.kind === 'dm' ? `Contact ${index + 1}` : item.kind === 'group' ? `Group ${index + 1}` : item.kind === 'guild' ? `Channel ${index + 1}` : `Conversation ${index + 1}`,
     })),
     topEmojis: stats.topEmojis.map(neutralEmoji),
+    habits: {
+      ...stats.habits,
+      mostMentioned: stats.habits.mostMentioned && { ...stats.habits.mostMentioned, id: 'someone', label: 'Someone' },
+    },
     moments: { ...stats.moments, firstMessage: somewhere(stats.moments.firstMessage), lastMessage: somewhere(stats.moments.lastMessage) },
     people: {
       ...stats.people,

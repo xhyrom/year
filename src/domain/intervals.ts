@@ -21,7 +21,7 @@ export function pairVoiceSessions(edges: VoiceEdge[]): Interval[] {
     if (join.time < acceptedEnd) continue
     const leaves = leavesByChannel.get(join.channelId) ?? []
     let cursor = cursors.get(join.channelId) ?? 0
-    while (cursor < leaves.length && leaves[cursor] <= join.time) cursor += 1
+    while (cursor < leaves.length && leaves[cursor] < join.time) cursor += 1
     cursors.set(join.channelId, cursor)
     const end = leaves[cursor]
     if (end === undefined || end - join.time > DAY) continue

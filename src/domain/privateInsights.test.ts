@@ -61,6 +61,13 @@ describe('findAdTraits', () => {
     expect(findAdTraits([{ path: 'Discord/Ads/traits.json', json: ['a', 'b', 3] }])).toEqual(['a', 'b'])
     expect(findAdTraits([{ path: 'x/ads/t.json', json: { one: 'a', two: 'b', n: 1 } }])).toEqual(['a', 'b'])
   })
+  it('matches only a complete ads path segment, case-insensitively', () => {
+    for (const folder of ['uploads', 'downloads', 'threads']) {
+      expect(findAdTraits([{ path: `Discord/${folder}/traits.json`, json: ['not-an-ad-trait'] }]), folder).toBeNull()
+    }
+    expect(findAdTraits([{ path: 'Discord/Ads/traits.json', json: ['gaming'] }])).toEqual(['gaming'])
+  })
+
   it('returns null for anything else', () => {
     expect(findAdTraits([{ path: 'Messages/t.json', json: ['a'] }])).toBeNull()
     expect(findAdTraits([{ path: 'Ads/t.json', json: 5 }])).toBeNull()

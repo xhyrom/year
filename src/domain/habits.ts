@@ -16,7 +16,7 @@ export interface MessageSignals {
 
 function parseLink(raw: string): { domain: string; gif: boolean } | null {
   try {
-    const url = new URL(raw)
+    const url = new URL(raw.replace(/[.,!?)\];:'"‘’“”]+$/g, ''))
     let host = url.hostname.toLowerCase().replace(/^www\./, '')
     if (host === 'youtu.be') host = 'youtube.com'
     const gif = host.endsWith('tenor.com') || host.endsWith('giphy.com') || url.pathname.toLowerCase().endsWith('.gif')

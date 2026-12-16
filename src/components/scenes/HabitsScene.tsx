@@ -14,14 +14,14 @@ export function HabitsScene({ stats }: SceneProps) {
     { label: 'GIFs', note: 'Tenor, Giphy or .gif links', count: habits.gifMessages },
   ]
   const maxBucket = Math.max(1, ...habits.lengthBuckets)
-  const domains = habits.topDomains.slice(0, 3)
+  const domains = habits.topDomains
 
   return (
     <div className="scene habits-scene" data-testid="scene-habits">
       <div className="scene-heading"><p className="scene-index">How you write</p><h2>Your habits on the line</h2><p>Counted from your own sent messages; nothing is read back to you.</p></div>
       <div className="habit-ledger">
         {rows.map((row) => <div className="habit-row" key={row.label}><div><strong>{row.label}</strong><small>{row.note}</small></div><i><b style={{ width: `${share(row.count) * 100}%` }} /></i><span>{number.format(row.count)}</span><small>{Math.round(share(row.count) * 100)}%</small></div>)}
-        <p className="habit-mentions">{number.format(habits.mentionCount)} {habits.mentionCount === 1 ? 'mention' : 'mentions'} of people · {number.format(habits.everyoneMentions)} × @everyone or @here</p>
+        <p className="habit-mentions">{number.format(habits.mentionCount)} {habits.mentionCount === 1 ? 'mention' : 'mentions'} of people · {number.format(habits.everyoneMentions)} × @everyone or @here{habits.mostMentioned && <> · Most mentioned: {habits.mostMentioned.label} ({number.format(habits.mostMentioned.count)} {habits.mostMentioned.count === 1 ? 'mention' : 'mentions'})</>}</p>
       </div>
       <div className="habit-length">
         <h3>Message length</h3>

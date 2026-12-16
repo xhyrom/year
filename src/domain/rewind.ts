@@ -56,6 +56,7 @@ export interface HabitStats {
   linkMessages: number; gifMessages: number; topDomains: RankedDomain[]
   lengthBuckets: [number, number, number, number, number]
   longestMessageWords: number; mentionCount: number; everyoneMentions: number
+  mostMentioned: { id: string; label: string; count: number } | null
 }
 export interface MomentPlace { timestamp: string; placeId: string; placeLabel: string; kind: ChannelKind }
 export interface MomentStats {
@@ -74,7 +75,7 @@ export interface CrewStats {
   id: string; label: string; members: string[]; messages: number; share: number
   voiceMinutes: number | null; topMention: string | null; busiestHour: number | null
 }
-export interface PeopleStats { sidekick: PersonScore | null; crews: CrewStats[]; split: ConversationSplit }
+export interface PeopleStats { sidekick: PersonScore | null; crews: CrewStats[]; split: ConversationSplit; voiceSplit: ConversationSplit | null }
 export interface VoiceStats {
   minutes: number; days: number; longest: { minutes: number; date: string } | null
   nightShare: number; topPlaces: RankedItem[]

@@ -14,13 +14,14 @@ export const emptyActivity: ActivityStats = {
   community: { serversJoined: null, slashCommands: null, messagesEdited: null, serversNow: null },
 }
 
-export const noPeople: PeopleStats = { sidekick: null, crews: [], split: { servers: 0, dms: 0, groups: 0 } }
+export const noPeople: PeopleStats = { sidekick: null, crews: [], split: { servers: 0, dms: 0, groups: 0 }, voiceSplit: null }
 
 /** A sidekick known only from calls: no messages, no mentions. */
 export const voiceOnlyPeople: PeopleStats = {
   sidekick: { id: 'mima-id', label: 'Mima', score: 180, dmMessages: 0, dmVoiceMinutes: 180, mentions: 0, groupMessages: 0, groupVoiceMinutes: null },
   crews: [],
   split: { servers: 0, dms: 0, groups: 0 },
+  voiceSplit: { servers: 0, dms: 1, groups: 0 },
 }
 
 /** People with distinctive real names, to prove Card Studio hides every one of them. */
@@ -31,6 +32,7 @@ export const distinctivePeople: PeopleStats = {
     { id: 'crew-real-b', label: 'Moth Parade', members: ['Bartholomew'], messages: 20, share: 0.02, voiceMinutes: null, topMention: null, busiestHour: null },
   ],
   split: { servers: 0.5, dms: 0.3, groups: 0.2 },
+  voiceSplit: null,
 }
 
 /** Every real name the distinctive fixtures carry (people, voice places, moment places, profile). */

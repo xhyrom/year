@@ -16,6 +16,7 @@ function input(overrides: Partial<PeopleInput> = {}): PeopleInput {
     voiceMinutesByChannel: null,
     messageCount: 1000,
     split,
+    voiceSplit: null,
     ...overrides,
   }
 }

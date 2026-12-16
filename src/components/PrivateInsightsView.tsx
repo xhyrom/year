@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { MoneyTotal, PrivateCounters, PrivateInsights } from '../domain/rewind'
 
-interface Props { insights: PrivateInsights; year: number; onBack: () => void; onOpenStudio: () => void }
+interface Props { insights: PrivateInsights; year: number; source: 'demo' | 'package'; onBack: () => void; onOpenStudio: () => void }
 
 const number = new Intl.NumberFormat('en-GB')
 
@@ -30,9 +30,13 @@ function money(total: MoneyTotal | undefined): string {
   }
 }
 
+function MoneyAmount({ total }: { total: MoneyTotal | undefined }) {
+  return <>{money(total)}{total && <small> · {number.format(total.count)} {total.count === 1 ? 'payment' : 'payments'}</small>}</>
+}
+
 const count = (value: number | null | undefined) => (value === null || value === undefined ? 'unknown' : number.format(value))
 
-export function PrivateInsightsView({ insights, year, onBack, onOpenStudio }: Props) {
+export function PrivateInsightsView({ insights, year, source, onBack, onOpenStudio }: Props) {
   const yearData = insights.years[year]
   const yearSpend = yearData?.spend ?? []
   const allSpend = insights.allTime.spend
@@ -59,6 +63,7 @@ export function PrivateInsightsView({ insights, year, onBack, onOpenStudio }: Pr
         </div>
         <h1>What Discord knows</h1>
         <p className="private-promise">This section stays on your screen. It is never added to cards or downloads.</p>
+        {source === 'demo' && <p className="private-demo">This is a demo. These account values are fictional.</p>}
         {nothing && <p className="private-empty">This package holds no extra account data for this year.</p>}
       </section>
 
@@ -71,8 +76,8 @@ export function PrivateInsightsView({ insights, year, onBack, onOpenStudio }: Pr
               {currencies.map((currency) => (
                 <tr key={currency}>
                   <th scope="row">{currency}</th>
-                  <td data-column="year">{money(yearSpend.find((total) => total.currency === currency))}</td>
-                  <td data-column="all-time">{money(allSpend.find((total) => total.currency === currency))}</td>
+                  <td data-column="year"><MoneyAmount total={yearSpend.find((total) => total.currency === currency)} /></td>
+                  <td data-column="all-time"><MoneyAmount total={allSpend.find((total) => total.currency === currency)} /></td>
                 </tr>
               ))}
             </tbody>
@@ -105,7 +110,7 @@ export function PrivateInsightsView({ insights, year, onBack, onOpenStudio }: Pr
             {ageEntries.map((row) => (
               <div key={row.key}>
                 <dt>{row.label}</dt>
-                <dd><strong>{age[row.key]}</strong><span>{`${row.label} — ${row.note}`}</span></dd>
+                <dd><strong>{age[row.key]}</strong><span>{row.note}</span></dd>
               </div>
             ))}
           </dl>

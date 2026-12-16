@@ -23,7 +23,7 @@ export function App() {
     return (
       <main className="rewind-app">
         {appBar}
-        <PrivateInsightsView insights={rewind.analysis.privateInsights} year={rewind.selectedYear} onBack={() => rewind.setPhase('recap')} onOpenStudio={() => rewind.setPhase('studio')} />
+        <PrivateInsightsView insights={rewind.analysis.privateInsights} year={rewind.selectedYear} source={rewind.analysis.source} onBack={() => rewind.setPhase('recap')} onOpenStudio={() => rewind.setPhase('studio')} />
       </main>
     )
   }

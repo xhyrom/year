@@ -44,6 +44,7 @@ describe('voice statistics', () => {
       ],
     })
     expect(year.voiceMinutesByChannel).toEqual(new Map([['v1', 90], ['dm1', 30], ['grp1', 10]]))
+    expect(year.voiceSplit).toEqual({ servers: 90 / 130, dms: 30 / 130, groups: 10 / 130 })
     expect(build(events).finishYear(2024).stats.voice?.minutes).toBe(60)
   })
 
@@ -116,13 +117,14 @@ describe('reactions and community', () => {
 
 describe('unknown versus zero', () => {
   it('is null for types that never occur in the stream', () => {
-    const { stats, voiceMinutesByChannel } = build([{ type: 'app_opened', time: at(2025, 1, 1, 1) }], ['app_opened']).finishYear(2025)
+    const { stats, voiceMinutesByChannel, voiceSplit } = build([{ type: 'app_opened', time: at(2025, 1, 1, 1) }], ['app_opened']).finishYear(2025)
     expect(stats.community.messagesEdited).toBeNull()
     expect(stats.community.serversJoined).toBeNull()
     expect(stats.community.slashCommands).toBeNull()
     expect(stats.reactions).toBeNull()
     expect(stats.voice).toBeNull()
     expect(voiceMinutesByChannel).toBeNull()
+    expect(voiceSplit).toBeNull()
   })
 
   it('is zero in a year without a type that was seen in another year', () => {

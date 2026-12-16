@@ -10,6 +10,7 @@ export interface PeopleInput {
   voiceMinutesByChannel: Map<string, number> | null
   messageCount: number
   split: ConversationSplit
+  voiceSplit: ConversationSplit | null
 }
 
 const DM_LABEL = /^Direct Message with (.+?)(?:#\d+)?$/
@@ -97,5 +98,5 @@ export function buildPeople(input: PeopleInput): PeopleStats {
   }
   crews.sort((a, b) => b.messages + (b.voiceMinutes ?? 0) - (a.messages + (a.voiceMinutes ?? 0)) || a.id.localeCompare(b.id))
 
-  return { sidekick, crews: crews.slice(0, 3), split: input.split }
+  return { sidekick, crews: crews.slice(0, 3), split: input.split, voiceSplit: input.voiceSplit }
 }

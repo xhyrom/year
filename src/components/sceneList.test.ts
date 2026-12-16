@@ -26,7 +26,7 @@ describe('sceneList', () => {
   })
 
   it('drops the people scene without DM or group messages and without a sidekick', () => {
-    const people = { sidekick: null, crews: [], split: { servers: 1, dms: 0, groups: 0 } }
+    const people = { sidekick: null, crews: [], split: { servers: 1, dms: 0, groups: 0 }, voiceSplit: null }
     expect(ids({ ...full, people })).not.toContain('people')
   })
 

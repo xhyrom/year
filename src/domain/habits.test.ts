@@ -27,6 +27,13 @@ describe('messageSignals', () => {
     expect(messageSignals('https://example.com/a.png').links[0].gif).toBe(false)
   })
 
+  it('trims trailing sentence punctuation from domains, YouTube links and GIFs', () => {
+    expect(messageSignals('See https://www.example.com., then https://youtu.be.').links.map((link) => link.domain))
+      .toEqual(['example.com', 'youtube.com'])
+    expect(messageSignals('(https://cdn.example.com/a.gif)').links[0].gif).toBe(true)
+    expect(messageSignals('https://cdn.example.com/a.gif?download=1').links[0].gif).toBe(true)
+  })
+
   it('extracts mentions and everyone pings', () => {
     const signals = messageSignals('<@123> <@!456> @everyone @here')
     expect(signals.mentions).toEqual(['123', '456'])

@@ -138,6 +138,24 @@ describe('aggregateMessages', () => {
     expect(stats.habits.lengthBuckets).toEqual([1, 1, 1, 1, 1])
   })
 
+  it('names the most-mentioned person and excludes mentions of yourself', () => {
+    const stats = aggregateMessages([
+      message('mentions', new Date(2025, 0, 1, 12), '<@999> <@999> <@123> <@!123>'),
+    ], channels, { ...profile, id: '999' }, 2025, { personNames: new Map([['123', 'Mima']]) })
+    expect(stats.habits.mostMentioned).toEqual({ id: '123', label: 'Mima', count: 2 })
+  })
+
+  it('uses a neutral most-mentioned label when no name is known', () => {
+    const stats = aggregateMessages([message('mention', new Date(2025, 0, 1, 12), '<@456>')], channels, profile, 2025)
+    expect(stats.habits.mostMentioned).toEqual({ id: '456', label: 'Someone you mention a lot', count: 1 })
+    expect(aggregateMessages([], channels, profile, 2025).habits.mostMentioned).toBeNull()
+  })
+
+  it('breaks most-mentioned ties by id', () => {
+    const stats = aggregateMessages([message('mentions', new Date(2025, 0, 1, 12), '<@2> <@1>')], channels, profile, 2025)
+    expect(stats.habits.mostMentioned).toMatchObject({ id: '1', count: 1 })
+  })
+
   it('records first and last message places without contents', () => {
     const stats = aggregateMessages([
       message('late', new Date(2025, 5, 1, 12), 'secret-last', 'dm'),
