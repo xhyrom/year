@@ -26,7 +26,8 @@ function attachmentList(value: unknown): string[] {
 }
 
 function normalizeTimestamp(value: string): string {
-  return value.replace(/^(\d{4}-\d{2}-\d{2}) /, '$1T')
+  const iso = value.replace(/^(\d{4}-\d{2}-\d{2}) /, '$1T')
+  return /(Z|[+-]\d{2}(:?\d{2})?)$/i.test(iso.slice(10)) ? iso : `${iso}Z`
 }
 
 function normalizeMessage(value: unknown, index: number): TranscriptMessage {
@@ -57,10 +58,16 @@ async function parseOptionalEntry(entry: PackageEntry, warnings: string[], label
   }
 }
 
+const GUILD_CHANNEL_TYPES = new Set(['GUILD_TEXT', 'GUILD_VOICE', 'GUILD_ANNOUNCEMENT', 'PUBLIC_THREAD', 'ANNOUNCEMENT_THREAD', 'PRIVATE_THREAD'])
+
 function channelKind(value: unknown): ChannelMeta['type'] {
   if (value === 0 || value === '0' || value === 2 || value === '2') return 'guild'
   if (value === 1 || value === '1') return 'dm'
   if (value === 3 || value === '3') return 'group'
+  const name = typeof value === 'string' ? value.trim().toUpperCase() : ''
+  if (GUILD_CHANNEL_TYPES.has(name)) return 'guild'
+  if (name === 'DM') return 'dm'
+  if (name === 'GROUP_DM') return 'group'
   return 'unknown'
 }
 
@@ -235,7 +242,8 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
   if (paymentsEntry) {
     try {
       const parsed = parseJsonText(await paymentsEntry.text())
-      if (Array.isArray(parsed)) payments = parsed
+      const records = Array.isArray(parsed) ? parsed : asRecord(parsed).records
+      if (Array.isArray(records)) payments = records
     } catch { warnings.push('Payments could not be read.') }
   }
   const adFiles: { path: string; json: unknown }[] = []

@@ -43,6 +43,11 @@ describe('buildPrivateInsights age and account', () => {
     expect(buildPrivateInsights(base).ageSignals).toBeNull()
   })
 
+  it('counts string relationship types', () => {
+    const user = { relationships: [{ type: 'FRIEND' }, { type: 'friend' }, { type: 'PENDING_INCOMING' }, { type: 'BLOCKED' }] }
+    expect(buildPrivateInsights({ ...base, user }).account).toEqual({ friends: 2, blocked: 1, connections: [] })
+  })
+
   it('counts friends, blocked and connection types without names or ids', () => {
     const user = {
       relationships: [{ id: 'r1', type: 1, user: { username: 'secretfriend' } }, { id: 'r2', type: 1 }, { id: 'r3', type: 2 }],
@@ -57,21 +62,38 @@ describe('buildPrivateInsights age and account', () => {
 })
 
 describe('findAdTraits', () => {
-  it('reads string arrays and string-valued objects under an ads folder', () => {
-    expect(findAdTraits([{ path: 'Discord/Ads/traits.json', json: ['a', 'b', 3] }])).toEqual(['a', 'b'])
-    expect(findAdTraits([{ path: 'x/ads/t.json', json: { one: 'a', two: 'b', n: 1 } }])).toEqual(['a', 'b'])
+  const real = {
+    day_pt: '2026-12-01T00:00:00', user_id: '123456789012345678', reg_country_code: 'SK', is_underage: false,
+    game_names_clean_l90: ['Factorio', 'Celeste'], genre_names_l90: ['Puzzle'], music_and_audio_genre_names: [],
+    movie_and_tv_genre_names: ['Sci-Fi'], primary_platform_l30: 'desktop', age_group: '25-34', settings_locale: 'en-GB',
+    third_party_traits: ['tracker-x'],
+  }
+
+  it('keeps only allow-listed keys with friendly labels, dropping empty ones', () => {
+    expect(findAdTraits([{ path: 'Discord/Ads/traits.json', json: real }])).toEqual([
+      { label: 'Games Discord associates with you', values: ['Factorio', 'Celeste'] },
+      { label: 'Game genres', values: ['Puzzle'] },
+      { label: 'Movie and TV genres', values: ['Sci-Fi'] },
+      { label: 'Main platform', values: ['desktop'] },
+      { label: 'Age group used for ads', values: ['25-34'] },
+      { label: 'Locale', values: ['en-GB'] },
+    ])
+    const text = JSON.stringify(findAdTraits([{ path: 'Ads/traits.json', json: real }]))
+    for (const secret of ['2026-12-01', '123456789012345678', 'SK', 'tracker-x']) expect(text).not.toContain(secret)
   })
+
   it('matches only a complete ads path segment, case-insensitively', () => {
     for (const folder of ['uploads', 'downloads', 'threads']) {
-      expect(findAdTraits([{ path: `Discord/${folder}/traits.json`, json: ['not-an-ad-trait'] }]), folder).toBeNull()
+      expect(findAdTraits([{ path: `Discord/${folder}/traits.json`, json: real }]), folder).toBeNull()
     }
-    expect(findAdTraits([{ path: 'Discord/Ads/traits.json', json: ['gaming'] }])).toEqual(['gaming'])
+    expect(findAdTraits([{ path: 'Discord/ADS/traits.json', json: { age_group: '18-24' } }])).toEqual([{ label: 'Age group used for ads', values: ['18-24'] }])
   })
 
   it('returns null for anything else', () => {
-    expect(findAdTraits([{ path: 'Messages/t.json', json: ['a'] }])).toBeNull()
+    expect(findAdTraits([{ path: 'Messages/t.json', json: real }])).toBeNull()
     expect(findAdTraits([{ path: 'Ads/t.json', json: 5 }])).toBeNull()
-    expect(findAdTraits([{ path: 'Ads/t.json', json: [] }])).toBeNull()
+    expect(findAdTraits([{ path: 'Ads/t.json', json: ['gaming'] }])).toBeNull()
+    expect(findAdTraits([{ path: 'Ads/t.json', json: { user_id: '1', genre_names_l90: [] } }])).toBeNull()
     expect(findAdTraits([])).toBeNull()
   })
 })

@@ -3,30 +3,48 @@ export interface Interval { start: number; end: number; channelId?: string; guil
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 
-export interface VoiceEdge { join: boolean; time: number; channelId: string; guildId?: string }
+export interface VoiceEdge { join: boolean; time: number; channelId: string; guildId?: string; duration?: number }
 export interface AppEdge { start: boolean; time: number; os?: string }
+
+const sessionFor = (edge: VoiceEdge, start: number, end: number): Interval =>
+  ({ start, end, channelId: edge.channelId, ...(edge.guildId ? { guildId: edge.guildId } : {}) })
+
+const hasDuration = (edge: VoiceEdge): boolean => typeof edge.duration === 'number' && Number.isFinite(edge.duration) && edge.duration > 0
 
 export function pairVoiceSessions(edges: VoiceEdge[]): Interval[] {
   const joins = edges.filter((edge) => edge.join).sort((a, b) => a.time - b.time)
-  const leavesByChannel = new Map<string, number[]>()
-  for (const edge of edges.filter((item) => !item.join).sort((a, b) => a.time - b.time)) {
+  const sortedLeaves = edges.filter((edge) => !edge.join).sort((a, b) => a.time - b.time)
+  const leavesByChannel = new Map<string, VoiceEdge[]>()
+  for (const edge of sortedLeaves) {
     const list = leavesByChannel.get(edge.channelId) ?? []
-    list.push(edge.time)
+    list.push(edge)
     leavesByChannel.set(edge.channelId, list)
   }
+  // A leave's own duration is more reliable than join/leave pairing, so those sessions are placed first.
+  const durationSessions = sortedLeaves.filter(hasDuration).map((leave) => sessionFor(leave, leave.time - Math.min(leave.duration as number, DAY), leave.time))
+  const covered = (time: number) => durationSessions.some((session) => time >= session.start && time <= session.end)
   const cursors = new Map<string, number>()
-  const sessions: Interval[] = []
+  const paired: Interval[] = []
   let acceptedEnd = -Infinity
   for (const join of joins) {
-    if (join.time < acceptedEnd) continue
+    if (join.time < acceptedEnd || covered(join.time)) continue
     const leaves = leavesByChannel.get(join.channelId) ?? []
     let cursor = cursors.get(join.channelId) ?? 0
-    while (cursor < leaves.length && leaves[cursor] < join.time) cursor += 1
+    while (cursor < leaves.length && leaves[cursor].time < join.time) cursor += 1
     cursors.set(join.channelId, cursor)
-    const end = leaves[cursor]
-    if (end === undefined || end - join.time > DAY) continue
-    sessions.push({ start: join.time, end, channelId: join.channelId, ...(join.guildId ? { guildId: join.guildId } : {}) })
-    acceptedEnd = end
+    const leave = leaves[cursor]
+    if (leave === undefined || hasDuration(leave) || leave.time - join.time > DAY) continue
+    paired.push(sessionFor(join, join.time, leave.time))
+    acceptedEnd = leave.time
+  }
+  // Keep the total a union: clip each session to start after everything accepted before it.
+  const sessions: Interval[] = []
+  let end = -Infinity
+  for (const session of [...durationSessions, ...paired].sort((a, b) => a.start - b.start || a.end - b.end)) {
+    const start = Math.max(session.start, end)
+    if (session.end < start || (start > session.start && session.end === start)) continue
+    sessions.push({ ...session, start })
+    end = Math.max(end, session.end)
   }
   return sessions
 }

@@ -12,7 +12,7 @@ const insights: PrivateInsights = {
   },
   allTime: { spend: [{ currency: 'EUR', amount: 39.96, count: 4 }, { currency: 'USD', amount: 5, count: 1 }], counters: { ...counters, notificationClicks: 5000 } },
   ageSignals: { estimatedAgeGroup: '25-34', inferredAgeGroup: '18-24', predictedAge: '2' },
-  adTraits: ['Gaming', 'Music'],
+  adTraits: [{ label: 'Game genres', values: ['Puzzle', 'Racing'] }, { label: 'Locale', values: ['en-GB'] }],
   account: { friends: 42, blocked: 3, connections: [{ type: 'spotify', count: 1 }, { type: 'steam', count: 2 }] },
 }
 const empty: PrivateInsights = { years: {}, allTime: { spend: [], counters: null }, ageSignals: null, adTraits: null, account: null }
@@ -64,7 +64,10 @@ describe('PrivateInsightsView', () => {
     const account = screen.getByRole('region', { name: 'Account' })
     expect(within(account).getByText('Friends').closest('div')).toHaveTextContent('42')
     expect(within(account).getByText('steam').closest('li')).toHaveTextContent('2')
-    expect(within(screen.getByRole('region', { name: 'Ad traits' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Gaming', 'Music'])
+    const traits = within(screen.getByRole('region', { name: 'Ad traits' }))
+    expect(traits.getByText('Game genres')).toBeInTheDocument()
+    expect(traits.getByText('Locale')).toBeInTheDocument()
+    expect(traits.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Puzzle', 'Racing', 'en-GB'])
   })
 
   it('labels fictional account values only for the demo', () => {

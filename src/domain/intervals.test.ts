@@ -66,6 +66,55 @@ describe('pairVoiceSessions', () => {
   })
 })
 
+describe('pairVoiceSessions with leave durations', () => {
+  const HOUR = 3_600_000
+  it('derives a session from the leave duration', () => {
+    const sessions = pairVoiceSessions([{ join: false, time: at(11), channelId: 'v1', guildId: 'g1', duration: 5 * 60_000 }])
+    expect(sessions).toEqual([{ start: at(11) - 5 * 60_000, end: at(11), channelId: 'v1', guildId: 'g1' }])
+  })
+
+  it('caps the duration at 24 hours', () => {
+    const [session] = pairVoiceSessions([{ join: false, time: at(11, 0, 20), channelId: 'v1', duration: 72 * HOUR }])
+    expect(minutes(session)).toBe(24 * 60)
+  })
+
+  it('ignores a non-positive or non-finite duration and pairs normally', () => {
+    for (const duration of [0, -5, Number.NaN, undefined]) {
+      const sessions = pairVoiceSessions([
+        { join: true, time: at(10), channelId: 'v1' },
+        { join: false, time: at(11), channelId: 'v1', duration },
+      ])
+      expect(sessions.map(minutes), String(duration)).toEqual([60])
+    }
+  })
+
+  it('does not double count a join covered by a duration session', () => {
+    const sessions = pairVoiceSessions([
+      { join: true, time: at(10), channelId: 'v1' },
+      { join: false, time: at(10, 30), channelId: 'v1', duration: 30 * 60_000 },
+      { join: true, time: at(10, 10), channelId: 'v2' },
+      { join: false, time: at(12), channelId: 'v2' },
+    ])
+    expect(sessions.map(minutes)).toEqual([30])
+  })
+
+  it('does not pair a join with a leave that carries a shorter duration', () => {
+    const sessions = pairVoiceSessions([
+      { join: true, time: at(10), channelId: 'v1' },
+      { join: false, time: at(11), channelId: 'v1', duration: 10 * 60_000 },
+    ])
+    expect(sessions.map(minutes)).toEqual([10])
+  })
+
+  it('never overlaps sessions from different leaves', () => {
+    const sessions = pairVoiceSessions([
+      { join: false, time: at(11), channelId: 'v1', duration: 60 * 60_000 },
+      { join: false, time: at(11, 30), channelId: 'v2', duration: 60 * 60_000 },
+    ])
+    expect(sessions.reduce((sum, item) => sum + minutes(item), 0)).toBe(90)
+  })
+})
+
 describe('pairAppSessions', () => {
   it('pairs each end with the oldest pending start', () => {
     const sessions = pairAppSessions([

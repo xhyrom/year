@@ -135,7 +135,12 @@ export function PrivateInsightsView({ insights, year, source, onBack, onOpenStud
       {hasTraits && traits && (
         <section className="private-block" aria-labelledby="private-traits">
           <h2 id="private-traits">Ad traits</h2>
-          <ul className="private-chips">{traits.map((trait) => <li key={trait}>{trait}</li>)}</ul>
+          {traits.map((trait) => (
+            <div className="private-trait" key={trait.label}>
+              <h3>{trait.label}</h3>
+              <ul className="private-chips">{trait.values.map((value) => <li key={value}>{value}</li>)}</ul>
+            </div>
+          ))}
         </section>
       )}
     </div>

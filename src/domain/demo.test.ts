@@ -59,7 +59,7 @@ describe('createDemoAnalysis', () => {
     expect(privateInsights.years[2024].spend).toEqual([])
     expect(privateInsights.allTime.spend).toEqual(spend)
     expect(Object.values(privateInsights.ageSignals!).every((value) => value.includes('Demo'))).toBe(true)
-    expect(privateInsights.adTraits!.every((trait) => trait.startsWith('Demo'))).toBe(true)
+    expect(privateInsights.adTraits!.flatMap((trait) => trait.values).every((value) => value.startsWith('Demo'))).toBe(true)
     expect(privateInsights.account).toEqual({ friends: 24, blocked: 1, connections: [{ type: 'spotify', count: 1 }, { type: 'steam', count: 1 }] })
     expect(privateInsights.years[2025].counters!.notificationClicks).toBeGreaterThan(0)
   })

@@ -60,7 +60,7 @@ export function createActivityAccumulator(ctx: ActivityContext): ActivityAccumul
       case 'join_voice_channel':
       case 'leave_voice_channel':
         if (!event.channelId) return
-        voiceEdges.push({ join: event.type === 'join_voice_channel', time: event.time, channelId: event.channelId, guildId: event.guildId })
+        voiceEdges.push({ join: event.type === 'join_voice_channel', time: event.time, channelId: event.channelId, guildId: event.guildId, duration: event.duration })
         voiceCache = null
         return
       case 'session_start':

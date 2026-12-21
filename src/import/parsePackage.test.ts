@@ -141,11 +141,12 @@ describe('parsePackage', () => {
       ...packageEntries('json').filter((item) => item.path !== 'Account/user.json'),
       entry('Account/user.json', JSON.stringify({ ...user, connections: [{ type: 'steam', name: 'SecretSteamName', id: '777' }], predicted_age: '25-34' })),
       entry('Account/user_data_exports/discord_billing/payments.json', JSON.stringify([{ status: 1, amount: 999, currency: 'eur', created_at: '2025-06-01T12:00:00Z' }])),
-      entry('Ads/traits.json', JSON.stringify(['SecretTraitXyz'])),
+      entry('Ads/traits.json', JSON.stringify({ day_pt: '2026-01-01T00:00:00', user_id: '999', reg_country_code: 'SK', genre_names_l90: ['SecretTraitXyz'] })),
     ]
     const result = await parsePackage(entries)
     expect(result.privateInsights.allTime.spend).toEqual([{ currency: 'EUR', amount: 9.99, count: 1 }])
-    expect(result.privateInsights.adTraits).toEqual(['SecretTraitXyz'])
+    expect(result.privateInsights.adTraits).toEqual([{ label: 'Game genres', values: ['SecretTraitXyz'] }])
+    expect(JSON.stringify(result.privateInsights.adTraits)).not.toMatch(/2026-01-01|999|SK/)
     expect(result.privateInsights.ageSignals).toEqual({ predictedAge: '25-34' })
     expect(result.privateInsights.account?.connections).toEqual([{ type: 'steam', count: 1 }])
     const years = JSON.stringify(result.years)
@@ -208,10 +209,47 @@ describe('parsePackage', () => {
     const result = await parsePackage([
       ...packageEntries('json'),
       ...falsePositives,
-      entry('Ads/traits.json', JSON.stringify(['gaming'])),
+      entry('Ads/traits.json', JSON.stringify({ genre_names_l90: ['gaming'] })),
     ])
     for (const file of falsePositives) expect(file.text).not.toHaveBeenCalled()
-    expect(result.privateInsights.adTraits).toEqual(['gaming'])
+    expect(result.privateInsights.adTraits).toEqual([{ label: 'Game genres', values: ['gaming'] }])
+  })
+
+  it('maps string channel types from current exports', async () => {
+    const types: [string, string, string][] = [
+      ['GUILD_TEXT', 'guild', '1'], ['GUILD_VOICE', 'guild', '2'], ['GUILD_ANNOUNCEMENT', 'guild', '3'], ['PUBLIC_THREAD', 'guild', '4'],
+      ['ANNOUNCEMENT_THREAD', 'guild', '5'], ['private_thread', 'guild', '6'], ['DM', 'dm', '7'], ['GROUP_DM', 'group', '8'],
+    ]
+    const entries = [
+      entry('Account/user.json', JSON.stringify(user)),
+      ...types.flatMap(([type, , id]) => [
+        entry(`Messages/c${id}/channel.json`, JSON.stringify({ id, type, recipients: ['me', 'friend'] })),
+        entry(`Messages/c${id}/messages.json`, JSON.stringify(messages)),
+      ]),
+    ]
+    const result = await parsePackage(entries)
+    expect(JSON.stringify(result.years[2025].topConversations.map((item) => [item.id, item.kind]).sort()))
+      .toBe(JSON.stringify(types.map(([, kind, id]) => [id, kind]).sort()))
+  })
+
+  it('treats naive transcript timestamps as UTC', async () => {
+    const run = async (timestamp: string) => {
+      const entries = packageEntries('json').filter((item) => !item.path.endsWith('c123/messages.json'))
+      entries.push(entry('Messages/c123/messages.json', JSON.stringify([{ ID: '1', Timestamp: timestamp, Contents: 'x', Attachments: '' }])))
+      return (await parsePackage(entries)).years[2025]
+    }
+    const naive = await run('2025-07-04 18:55:35')
+    expect(naive).toEqual(await run('2025-07-04 18:55:35+00:00'))
+    expect(naive).toEqual(await run('2025-07-04 18:55:35Z'))
+    expect(naive).not.toEqual(await run('2025-07-04 18:55:35+05:00'))
+  })
+
+  it('reads payments from a records object', async () => {
+    const entries = [
+      ...packageEntries('json'),
+      entry('Account/user_data_exports/discord_billing/payments.json', JSON.stringify({ generated_at: 'x', record_count: 1, records: [{ status: 1, amount: 999, currency: 'eur', created_at: '2025-06-01T12:00:00Z' }] })),
+    ]
+    expect((await parsePackage(entries)).privateInsights.allTime.spend).toEqual([{ currency: 'EUR', amount: 9.99, count: 1 }])
   })
 
   it('does not warn about ignored activity folders when a recognised stream was read', async () => {

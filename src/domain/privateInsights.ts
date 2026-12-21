@@ -1,4 +1,4 @@
-import type { MoneyTotal, PrivateCounters, PrivateInsights } from './rewind'
+import type { AdTrait, MoneyTotal, PrivateCounters, PrivateInsights } from './rewind'
 
 type UnknownRecord = Record<string, unknown>
 
@@ -43,25 +43,46 @@ function ageSignals(user: UnknownRecord): PrivateInsights['ageSignals'] {
 
 function account(user: UnknownRecord): PrivateInsights['account'] {
   if (!Array.isArray(user.relationships) && !Array.isArray(user.connections)) return null
-  const types = (type: number) => asList(user.relationships).filter((item) => Number(asRecord(item).type) === type).length
+  const types = (type: number, name: string) => asList(user.relationships).filter((item) => {
+    const value = asRecord(item).type
+    return typeof value === 'string' && Number.isNaN(Number(value)) ? value.trim().toUpperCase() === name : Number(value) === type
+  }).length
   const counts = new Map<string, number>()
   for (const item of asList(user.connections)) {
     const type = present(asRecord(item).type) ?? 'unknown'
     counts.set(type, (counts.get(type) ?? 0) + 1)
   }
   const connections = [...counts].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([type, count]) => ({ type, count }))
-  return { friends: types(1), blocked: types(2), connections }
+  return { friends: types(1, 'FRIEND'), blocked: types(2, 'BLOCKED'), connections }
 }
 
 export function hasAdsFolder(path: string): boolean {
   return path.split('/').slice(0, -1).some((folder) => folder.toLowerCase() === 'ads')
 }
 
-export function findAdTraits(entries: { path: string; json: unknown }[]): string[] | null {
+const AD_TRAIT_LABELS: [key: string, label: string][] = [
+  ['game_names_clean_l90', 'Games Discord associates with you'],
+  ['genre_names_l90', 'Game genres'],
+  ['music_and_audio_genre_names', 'Music and audio genres'],
+  ['movie_and_tv_genre_names', 'Movie and TV genres'],
+  ['primary_platform_l30', 'Main platform'],
+  ['age_group', 'Age group used for ads'],
+  ['settings_locale', 'Locale'],
+]
+
+function traitValues(value: unknown): string[] {
+  const list = Array.isArray(value) ? value : [value]
+  return list.filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+}
+
+export function findAdTraits(entries: { path: string; json: unknown }[]): AdTrait[] | null {
   for (const { path, json } of entries) {
-    if (!hasAdsFolder(path)) continue
-    const values = Array.isArray(json) ? json : typeof json === 'object' && json !== null ? Object.values(json) : []
-    const traits = values.filter((value): value is string => typeof value === 'string' && value.trim() !== '')
+    if (!hasAdsFolder(path) || typeof json !== 'object' || json === null || Array.isArray(json)) continue
+    const record = json as UnknownRecord
+    const traits = AD_TRAIT_LABELS.flatMap(([key, label]) => {
+      const values = traitValues(record[key])
+      return values.length > 0 ? [{ label, values }] : []
+    })
     if (traits.length > 0) return traits
   }
   return null
@@ -72,7 +93,7 @@ export function buildPrivateInsights(input: {
   payments: unknown[] | null
   years: number[]
   counters: (year: number | 'all') => PrivateCounters | null
-  adTraits: string[] | null
+  adTraits: AdTrait[] | null
 }): PrivateInsights {
   const payments = completedPayments(input.payments ?? asList(input.user.payments))
   return {

@@ -133,7 +133,7 @@ export function createDemoAnalysis(): AnalysisResult {
     payments: Array.from({ length: 12 }, (_, month) => ({ status: 1, amount: 499, currency: 'eur', created_at: `2025-${String(month + 1).padStart(2, '0')}-15T12:00:00Z` })),
     years: yearOptions,
     counters: activity.privateCounters,
-    adTraits: ['Demo trait: gaming', 'Demo trait: music'],
+    adTraits: [{ label: 'Game genres', values: ['Demo trait: gaming'] }, { label: 'Music and audio genres', values: ['Demo trait: music'] }],
   })
 
   return { profile, years, yearOptions, warnings: [], source: 'demo', activityStream: 'analytics', privateInsights }

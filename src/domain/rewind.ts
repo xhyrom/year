@@ -95,11 +95,13 @@ export interface PrivateCounters {
 
 export interface MoneyTotal { currency: string; amount: number; count: number }   // amount in major units
 
+export interface AdTrait { label: string; values: string[] }
+
 export interface PrivateInsights {
   years: Record<number, { spend: MoneyTotal[]; counters: PrivateCounters | null }>
   allTime: { spend: MoneyTotal[]; counters: PrivateCounters | null }
   ageSignals: { estimatedAgeGroup?: string; inferredAgeGroup?: string; predictedAge?: string } | null
-  adTraits: string[] | null
+  adTraits: AdTrait[] | null
   account: { friends: number; blocked: number; connections: { type: string; count: number }[] } | null
 }
 

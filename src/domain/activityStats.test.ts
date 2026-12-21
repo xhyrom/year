@@ -18,6 +18,18 @@ function build(events: ActivityEvent[], seen?: string[], serversNow: number | nu
   return accumulator
 }
 
+describe('voice statistics from leave durations', () => {
+  it('uses the leave duration and falls back to pairing without it', () => {
+    const year = build([
+      { type: 'join_voice_channel', time: at(2025, 3, 1, 10), channelId: 'v1' },
+      { type: 'leave_voice_channel', time: at(2025, 3, 1, 12), channelId: 'v1', duration: 5 * 60_000 },
+      { type: 'join_voice_channel', time: at(2025, 3, 2, 10), channelId: 'v1' },
+      { type: 'leave_voice_channel', time: at(2025, 3, 2, 11), channelId: 'v1' },
+    ]).finishYear(2025)
+    expect(year.stats.voice?.minutes).toBe(65)
+  })
+})
+
 describe('voice statistics', () => {
   const events: ActivityEvent[] = [
     { type: 'join_voice_channel', time: at(2025, 3, 1, 21, 30), channelId: 'v1', guildId: 'g1' },

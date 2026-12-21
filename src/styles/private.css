@@ -25,3 +25,5 @@
 .private-chips li { padding: .4rem .9rem; background: var(--butter); border-radius: 999px; font-weight: 650; }
 .studio-header .studio-back { display: flex; gap: 1.2rem; align-items: center; }
 @media (max-width: 650px) { .private-account { gap: 1.5rem; } .private-nav { flex-direction: column; align-items: flex-start; } }
+
+.private-trait h3 { margin: 1rem 0 .5rem; font-size: 1rem; }

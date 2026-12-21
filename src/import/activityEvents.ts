@@ -16,6 +16,7 @@ export interface ActivityEvent {
   channelId?: string
   emojiName?: string
   os?: string
+  duration?: number
 }
 
 const wanted = new Set<string>(WANTED_TYPES)
@@ -57,6 +58,7 @@ export function parseActivityLine(line: string): ActivityEvent | 'skip' | 'inval
   if (guildId) event.guildId = guildId
   if (channelId) event.channelId = channelId
   if (emojiName) event.emojiName = emojiName
+  if (recordType === 'leave_voice_channel' && typeof record.duration === 'number' && Number.isFinite(record.duration) && record.duration > 0) event.duration = record.duration
   if (typeof record.os === 'string' && record.os) event.os = record.os
   return event
 }

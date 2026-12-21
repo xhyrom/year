@@ -12,6 +12,13 @@ describe('parseActivityLine', () => {
     })
   })
 
+  it('keeps a finite positive leave duration in milliseconds', () => {
+    const line = (duration: string) => `{"event_type":"leave_voice_channel","timestamp":"2025-03-01T10:00:00.000Z","channel_id":"v1","duration":${duration}}`
+    expect(parseActivityLine(line('300000'))).toMatchObject({ type: 'leave_voice_channel', duration: 300000 })
+    expect(parseActivityLine(line('"nope"'))).not.toHaveProperty('duration')
+    expect(parseActivityLine(line('-4'))).not.toHaveProperty('duration')
+  })
+
   it('skips unwanted types without JSON.parse', () => {
     const spy = vi.spyOn(JSON, 'parse')
     expect(parseActivityLine('{"event_type":"voice_quality","timestamp":"2025-03-01T10:00:00.000Z"}')).toBe('skip')
