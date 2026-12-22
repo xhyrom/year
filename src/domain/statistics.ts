@@ -252,6 +252,7 @@ export function createStatsAccumulator(profile: Profile, year: number, channels?
       hourly,
       weekdays,
       monthly,
+      daily: [...daily.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([date, count]) => ({ date, count })),
       busiestDay: busiestDayEntry ? { date: busiestDayEntry[0], count: busiestDayEntry[1] } : null,
       busiestMonth: messageCount ? { month: busiestMonthIndex, count: monthly[busiestMonthIndex] } : null,
       topConversations: rankedItems(conversations).slice(0, 10),

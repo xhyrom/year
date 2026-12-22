@@ -126,6 +126,8 @@ export interface PeriodStats {
   hourly: number[]
   weekdays: number[]
   monthly: number[]
+  /** Days with at least one message, ascending; dates are local `YYYY-MM-DD`. */
+  daily: { date: string; count: number }[]
   busiestDay: BusiestDay | null
   busiestMonth: BusiestMonth | null
   topConversations: RankedItem[]

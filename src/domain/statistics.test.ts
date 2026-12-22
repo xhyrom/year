@@ -225,6 +225,22 @@ describe('aggregateMessages', () => {
     expect(stats.activity).toBeNull()
   })
 
+  it('lists only active days in date order, adding up to the message count', () => {
+    const stats = aggregateMessages([
+      message('1', new Date(2025, 10, 3, 12), 'a'),
+      message('2', new Date(2025, 0, 20, 23, 59), 'a'),
+      message('3', new Date(2025, 0, 2, 0, 1), 'a'),
+      message('4', new Date(2025, 0, 20, 9), 'a'),
+    ], channels, profile, 2025)
+    expect(stats.daily).toEqual([
+      { date: '2025-01-02', count: 1 },
+      { date: '2025-01-20', count: 2 },
+      { date: '2025-11-03', count: 1 },
+    ])
+    expect(stats.daily.reduce((sum, day) => sum + day.count, 0)).toBe(stats.messageCount)
+    expect(aggregateMessages([], channels, profile, 2025).daily).toEqual([])
+  })
+
   it('ignores structurally invalid timestamps instead of poisoning every statistic', () => {
     const stats = aggregateMessages([{ id: 'bad', timestamp: 'not-a-date', contents: 'lost', attachments: [], channelId: 'general' }], channels, profile, 2025)
     expect(stats.messageCount).toBe(0)
