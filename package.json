@@ -1,56 +1,18 @@
 {
-  "name": "discord-rewind",
-  "private": false,
+  "name": "year",
+  "private": true,
   "version": "0.1.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "typecheck": "tsc -b --pretty false",
-    "test": "vitest",
-    "test:e2e": "playwright test"
-  },
-  "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.1",
-    "@zip.js/zip.js": "^2.7.62",
-    "html-to-image": "^1.11.13",
-    "lucide-react": "^0.468.0",
-    "papaparse": "^5.5.3",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1"
-  },
-  "devDependencies": {
-    "@playwright/test": "^1.55.0",
-    "@testing-library/jest-dom": "^6.6.4",
-    "@testing-library/react": "^16.3.0",
-    "@testing-library/user-event": "^14.6.1",
-    "@types/papaparse": "^5.3.16",
-    "@types/react": "^19.1.9",
-    "@types/react-dom": "^19.1.9",
-    "@vitejs/plugin-react": "^5.0.0",
-    "jsdom": "^29.1.1",
-    "typescript": "~5.9.2",
-    "vite": "^7.1.0",
-    "vitest": "^5.1.2"
-  },
-  "description": "Your year. Your signal. A private, retro-styled Discord year-in-review that runs entirely in the browser.",
+  "description": "A monorepo of yearly projects. Discord Rewind and friends.",
   "license": "MIT",
-  "keywords": [
-    "discord",
-    "year-in-review",
-    "wrapped",
-    "privacy",
-    "react",
-    "vite",
-    "statistics"
+  "workspaces": [
+    "apps/*"
   ],
-  "homepage": "https://github.com/xhyrom/discord-rewind#readme",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/xhyrom/discord-rewind.git"
-  },
-  "bugs": {
-    "url": "https://github.com/xhyrom/discord-rewind/issues"
+  "scripts": {
+    "dev": "npm run dev --workspace apps/discord-rewind",
+    "build": "npm run build --workspace apps/discord-rewind",
+    "test": "npm test --workspace apps/discord-rewind -- --run",
+    "typecheck": "npm run typecheck --workspace apps/discord-rewind",
+    "test:e2e": "npm run test:e2e --workspace apps/discord-rewind"
   },
   "engines": {
     "node": ">=22.13.0"

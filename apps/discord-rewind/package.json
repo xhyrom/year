@@ -1,0 +1,59 @@
+{
+  "name": "discord-rewind",
+  "private": false,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b --pretty false",
+    "test": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@zip.js/zip.js": "^2.7.62",
+    "html-to-image": "^1.11.13",
+    "lucide-react": "^0.468.0",
+    "papaparse": "^5.5.3",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@testing-library/jest-dom": "^6.6.4",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/papaparse": "^5.3.16",
+    "@types/react": "^19.1.9",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.0",
+    "jsdom": "^29.1.1",
+    "typescript": "~5.9.2",
+    "vite": "^7.1.0",
+    "vitest": "^5.1.2"
+  },
+  "description": "Your year. Your signal. A private, retro-styled Discord year-in-review that runs entirely in the browser.",
+  "license": "MIT",
+  "keywords": [
+    "discord",
+    "year-in-review",
+    "wrapped",
+    "privacy",
+    "react",
+    "vite",
+    "statistics"
+  ],
+  "homepage": "https://github.com/xhyrom/year/tree/main/apps/discord-rewind#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xhyrom/year.git",
+    "directory": "apps/discord-rewind"
+  },
+  "bugs": {
+    "url": "https://github.com/xhyrom/year/issues"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
