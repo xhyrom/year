@@ -1,0 +1,20 @@
+.private-view { max-width: 1480px; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.25rem 1.5rem; }
+.private-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1.5rem; }
+.private-intro h1 { margin: 0 0 .5rem; font-family: var(--font); font-size: clamp(2rem, 5vw, 2.6rem); font-weight: 800; font-stretch: 70%; line-height: 1; }
+.private-promise { margin: 0; color: var(--ink-2); }
+.private-demo { width: fit-content; margin: .9rem 0 0; padding: .4rem .75rem; border: 1px solid var(--amber); background: var(--amber-soft); color: var(--amber); font-weight: 650; }
+.private-intro .report-quiet { margin-top: .9rem; background: var(--sheet); }
+.private-column { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2.25rem; }
+
+.trait-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1rem; }
+.trait-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.trait-chips li { min-width: 0; padding: .15rem .5rem; border: 1px solid var(--ink); background: var(--paper); font-size: .85rem; font-weight: 600; font-stretch: 85%; overflow-wrap: anywhere; }
+.private-connections { padding-top: .75rem; border-top: 1px solid var(--hair); }
+.private-connections strong { margin-left: .25rem; color: var(--red); font-variant-numeric: tabular-nums; }
+
+@media (min-width: 900px) {
+  .private-view { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .private-intro, .private-traits { grid-column: 1 / -1; }
+  /* The other column has nothing to show: take the whole width. */
+  .private-intro + .private-column:not(:has(+ .private-column)) { grid-column: 1 / -1; }
+}

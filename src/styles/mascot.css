@@ -1,11 +1,12 @@
 .mascot { display: block; width: 100%; height: auto; overflow: visible; }
 .mascot-editor { display: grid; gap: 1rem; width: 100%; }
 .mascot-group { border: 0; padding: 0; margin: 0; min-width: 0; }
-.mascot-group legend { font-size: .72rem; font-weight: 750; margin-bottom: .45rem; color: var(--muted); }
+.mascot-group legend { font-size: .8rem; margin-bottom: .35rem; color: var(--muted); }
 .mascot-options { display: flex; gap: .35rem; flex-wrap: wrap; }
-.mascot-options button { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; padding: .42rem .65rem; color: var(--muted); font-size: .7rem; }
-.mascot-options button[aria-pressed='true'] { color: var(--ice); background: var(--ink); border-color: var(--ink); }
-.mascot-palettes { display: flex; gap: .55rem; }
-.mascot-palettes button { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: var(--swatch); padding: 0; }
-.mascot-palettes button[aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: 3px; }
-.mascot-palettes button svg { color: var(--ice); filter: drop-shadow(0 1px 1px var(--ink)); }
+.mascot-options button { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--hair); border-radius: 3px; background: var(--sheet); padding: .3rem .55rem; color: var(--ink-2); font-size: .8rem; font-weight: 600; }
+.mascot-options button:hover { background: var(--tint); }
+.mascot-options button[aria-pressed='true'] { color: var(--sheet); background: var(--ink); border-color: var(--ink); }
+.mascot-palettes { display: flex; flex-wrap: wrap; gap: .55rem; }
+.mascot-palettes button { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--swatch); padding: 0; }
+.mascot-palettes button[aria-pressed='true'] { outline: 2px solid var(--red); outline-offset: 2px; }
+.mascot-palettes button svg { box-sizing: content-box; padding: 2px; border-radius: 50%; background: var(--ink); color: var(--sheet); }

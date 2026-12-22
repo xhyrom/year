@@ -5,7 +5,7 @@ export type MascotEyes = 'bright' | 'sleepy' | 'star' | 'wink'
 export type MascotMouth = 'smile' | 'flat' | 'open' | 'smirk'
 export type MascotAntenna = 'twin' | 'single' | 'loops' | 'none'
 export type MascotAccessory = 'none' | 'headphones' | 'halo' | 'cap'
-export type MascotPalette = 'cobalt' | 'butter' | 'coral' | 'mint' | 'ice'
+export type MascotPalette = 'paper' | 'ink' | 'red' | 'amber' | 'green'
 export type MascotBackdrop = 'orbit' | 'grid' | 'waves'
 
 export interface MascotConfig {
@@ -19,11 +19,11 @@ export interface MascotConfig {
 }
 
 export const MASCOT_PALETTES: Record<MascotPalette, { body: string; ink: string; accent: string; background: string }> = {
-  cobalt: { body: '#4646D8', ink: '#14213D', accent: '#F2D76E', background: '#E4EDF2' },
-  butter: { body: '#F2D76E', ink: '#14213D', accent: '#FF826E', background: '#DCE5F4' },
-  coral: { body: '#FF826E', ink: '#14213D', accent: '#F2D76E', background: '#E4EDF2' },
-  mint: { body: '#8FD6BA', ink: '#14213D', accent: '#4646D8', background: '#E4EDF2' },
-  ice: { body: '#E4EDF2', ink: '#14213D', accent: '#F2D76E', background: '#4646D8' },
+  paper: { body: '#fbfbf7', ink: '#141414', accent: '#c8102e', background: '#fff' },
+  ink: { body: '#141414', ink: '#fbfbf7', accent: '#c8102e', background: '#f1eee6' },
+  red: { body: '#c8102e', ink: '#141414', accent: '#fbfbf7', background: '#fbe7ea' },
+  amber: { body: '#a85a00', ink: '#141414', accent: '#fbfbf7', background: '#fbefdc' },
+  green: { body: '#1f6a3b', ink: '#fbfbf7', accent: '#fbfbf7', background: '#e4f1e8' },
 }
 
 const paletteOptions = Object.keys(MASCOT_PALETTES) as MascotPalette[]
@@ -47,6 +47,9 @@ export function defaultMascotFor(archetype: ArchetypeId, seed: string): MascotCo
     'media-mage': { eyes: 'bright', accessory: 'headphones', backdrop: 'grid' },
     'dm-diplomat': { eyes: 'wink', mouth: 'smile', antenna: 'single' },
     'signal-hopper': { eyes: 'star', mouth: 'smirk', antenna: 'loops' },
+    'voice-goblin': { accessory: 'headphones', mouth: 'open' },
+    'reaction-machine': { eyes: 'star', antenna: 'loops' },
+    lurker: { eyes: 'sleepy', mouth: 'flat' },
   }
   return { ...defaults, ...traits[archetype] }
 }

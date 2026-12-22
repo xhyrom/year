@@ -1,6 +1,7 @@
 import { FileArchive, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent } from 'react'
+import { Keycap } from './retro/Keycap'
 
 interface Props { onFile: (file: File) => void }
 
@@ -46,9 +47,9 @@ export function ImportDropzone({ onFile }: Props) {
           <strong>Drop your Discord export here</strong>
           <span>Your ZIP never leaves this device</span>
         </div>
-        <button className="button button-primary" type="button" onClick={() => inputRef.current?.click()}>
+        <Keycap primary onClick={() => inputRef.current?.click()}>
           <Upload aria-hidden="true" size={17} /> Choose ZIP
-        </button>
+        </Keycap>
       </div>
       {error && <p className="inline-error" role="alert">{error}</p>}
     </div>

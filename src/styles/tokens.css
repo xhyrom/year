@@ -1,15 +1,23 @@
 :root {
-  --ink: #14213d;
-  --cobalt: #4646d8;
-  --cobalt-dark: #3535b7;
-  --ice: #e4edf2;
-  --paper: #f4f8f9;
-  --butter: #f2d76e;
-  --coral: #ff826e;
-  --mint: #8fd6ba;
-  --line: rgba(20, 33, 61, 0.18);
-  --muted: #526176;
-  --display: 'Bricolage Grotesque Variable', 'Arial Black', sans-serif;
-  --body: 'DM Sans Variable', Arial, sans-serif;
-  --radius: 24px;
+  --ink: #141414;
+  --ink-2: #4a4a46;
+  --sheet: #fff;
+  --hair: #dcd7cc;
+  --tint: #f1eee6;
+  --red: #c8102e;
+  --red-soft: #fbe7ea;
+  /* year heatmap, quietest to busiest; empty days use --tint */
+  --heat-1: #f5bfc6;
+  --heat-2: #e8808e;
+  --heat-3: #d8485c;
+  --heat-4: var(--red);
+  --amber: #a85a00;
+  --amber-soft: #fbefdc;
+  --green: #1f6a3b;
+  --green-soft: #e4f1e8;
+  --paper: #fbfbf7;
+  --muted: #6f6c66;
+  --font: 'Archivo Variable', Arial, sans-serif;
+  --display: var(--font);
+  --body: var(--font);
 }

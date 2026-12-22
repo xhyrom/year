@@ -15,9 +15,9 @@ describe('App import and demo flow', () => {
     const user = userEvent.setup()
     render(<App />)
     await user.click(screen.getByRole('button', { name: /Launch demo/i }))
-    expect(screen.getByTestId('recap-preview')).toHaveTextContent('1,426')
+    expect(screen.getByRole('region', { name: 'Discord Rewind' })).toHaveTextContent('1,426')
     await user.selectOptions(screen.getByLabelText('Choose year'), '2024')
-    expect(screen.getByTestId('recap-preview')).toHaveTextContent('842')
+    expect(screen.getByRole('region', { name: 'Discord Rewind' })).toHaveTextContent('842')
   })
 
   it('translates malformed package failures into an actionable retry message', async () => {
@@ -53,13 +53,33 @@ describe('App import and demo flow', () => {
     expect(screen.getByRole('heading', { name: 'Your 2025 is on the air.' })).toBeVisible()
   })
 
+  it('starts the private screen, the studio and the report at the top of the page', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Launch demo' }))
+    for (const name of ['What Discord knows', 'Back to recap', 'Open Card Studio']) {
+      document.documentElement.scrollTop = 900
+      await user.click(screen.getByRole('button', { name }))
+      expect(document.documentElement.scrollTop).toBe(0)
+    }
+  })
+
+  it('goes back to the top when another year is chosen', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Launch demo' }))
+    document.documentElement.scrollTop = 900
+    await user.selectOptions(screen.getByLabelText('Choose year'), '2024')
+    expect(document.documentElement.scrollTop).toBe(0)
+  })
+
   it('does not restore demo or imported aggregates after a fresh mount', async () => {
     const user = userEvent.setup()
     const first = render(<App />)
     await user.click(screen.getByRole('button', { name: /Launch demo/i }))
     first.unmount()
     render(<App />)
-    expect(screen.queryByTestId('recap-preview')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Discord Rewind' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Your year/i })).toBeVisible()
   })
 })
