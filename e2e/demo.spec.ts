@@ -60,7 +60,7 @@ test('complete offline demo journey exports a truthful PNG and desktop artwork',
   await expect(page.getByRole('heading', { name: 'Night Owl' })).toBeVisible()
   await page.getByRole('button', { name: 'Star eyes' }).click()
   await expect(page.getByTestId('mascot')).toHaveAttribute('data-eyes', 'star')
-  await page.getByRole('button', { name: 'Color coral' }).click()
+  await page.getByRole('button', { name: 'Color red' }).click()
   await page.screenshot({ path: 'artifacts/desktop-mascot.png', fullPage: true, animations: 'disabled' })
   await page.getByRole('button', { name: 'Open Card Studio' }).click()
 

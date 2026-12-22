@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defaultMascotFor } from './mascot'
+import { MASCOT_PALETTES, defaultMascotFor } from './mascot'
 
  describe('defaultMascotFor', () => {
   it('creates deterministic archetype-specific defaults', () => {
@@ -18,5 +18,15 @@ import { defaultMascotFor } from './mascot'
     const variants = ['a', 'b', 'c', 'd', 'e'].map((seed) => defaultMascotFor('balanced-echo', seed))
     expect(new Set(variants.map((item) => item.palette)).size).toBeGreaterThan(1)
     for (const item of variants) expect(item.body).toBe('bubble')
+  })
+
+  it('offers the retro palettes', () => {
+    expect(MASCOT_PALETTES).toEqual({
+      paper: { body: '#fbfbf7', ink: '#141414', accent: '#c8102e', background: '#fff' },
+      ink: { body: '#141414', ink: '#fbfbf7', accent: '#c8102e', background: '#f1eee6' },
+      red: { body: '#c8102e', ink: '#141414', accent: '#fbfbf7', background: '#fbe7ea' },
+      amber: { body: '#a85a00', ink: '#141414', accent: '#fbfbf7', background: '#fbefdc' },
+      green: { body: '#1f6a3b', ink: '#fbfbf7', accent: '#fbfbf7', background: '#e4f1e8' },
+    })
   })
 })

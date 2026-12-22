@@ -92,6 +92,23 @@
 .emoji-column tbody th { font-size: 1.25rem; }
 .emoji-column > p { margin: 0; padding: .5rem .6rem; color: var(--muted); font-size: .85rem; }
 
+.award-count { margin: 0 0 .75rem; color: var(--muted); font-size: .85rem; }
+.award-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 1px; margin: 0; padding: 1px; list-style: none; }
+.award { min-width: 0; padding: 1rem .85rem; background: var(--sheet); outline: 1px solid var(--hair); overflow-wrap: anywhere; }
+.award p { margin: .75rem 0 0; color: var(--ink-2); font-size: .85rem; }
+.award small { display: block; margin-top: .25rem; color: var(--muted); font-size: .8rem; }
+.award-locked .stamp { border: 1px solid var(--hair); outline: 0; color: var(--muted); transform: none; }
+
+.report-panel.archetype-text h3 { margin-bottom: .2rem; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; font-stretch: 70%; line-height: 1; overflow-wrap: anywhere; }
+.archetype-text .archetype-subtitle { margin-bottom: .75rem; font-weight: 750; font-stretch: 85%; }
+.archetype-text ul { display: grid; justify-items: start; gap: .6rem; margin: 1.1rem 0; padding: 0; list-style: none; font-weight: 750; font-stretch: 85%; }
+/* The loop is drawn for a single word; a whole line needs more room so the stroke clears the text. */
+.archetype-text .red-loop { padding: .45em 1.4em; }
+.archetype-text .archetype-level { color: var(--muted); font-size: .85rem; }
+.archetype-text .report-actions { margin: 1.25rem 0 .75rem; }
+.archetype-mascot-panel { display: grid; gap: 1.25rem; align-content: start; justify-items: center; }
+.archetype-portrait { width: min(100%, 320px); border: 1.5px solid var(--ink); padding: .5rem; }
+
 .chart { position: relative; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -117,4 +134,5 @@
 /* The drawings shrink with their viewBox, so phones need bigger lettering to stay legible. */
 @media (max-width: 600px) {
   .chart-columns text, .chart-hours text { font-size: 17px; }
+  .archetype-mascot-panel .mascot-editor { gap: .7rem; }
 }

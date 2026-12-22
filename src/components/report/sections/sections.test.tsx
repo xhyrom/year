@@ -1,12 +1,16 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentType } from 'react'
-import { describe, expect, it } from 'vitest'
+import { useState } from 'react'
+import { describe, expect, it, vi } from 'vitest'
 import { deriveArchetype } from '../../../domain/archetypes'
 import { createDemoAnalysis } from '../../../domain/demo'
+import { defaultMascotFor } from '../../../domain/mascot'
 import type { ActivityStats, PeriodStats } from '../../../domain/rewind'
 import { aggregateMessages } from '../../../domain/statistics'
 import { emptyActivity, fixtureActivity, noPeople, voiceOnlyPeople } from '../../../test/recapFixtures'
+import { AchievementsSection } from './AchievementsSection'
+import { ArchetypeSection } from './ArchetypeSection'
 import { EmojiSection } from './EmojiSection'
 import { HabitsSection } from './HabitsSection'
 import { MomentsSection } from './MomentsSection'
@@ -322,6 +326,79 @@ describe('ScreenTimeSection', () => {
   it('tells recorded zero device time from unknown', () => {
     show(ScreenTimeSection, withActivity({ app: { ...fixtureActivity.app, devices: { desktop: 0, mobile: 0, other: 0 } } }))
     expect(screen.getByText('No device time was recorded this year.')).toBeVisible()
+  })
+})
+
+describe('AchievementsSection', () => {
+  const stamp = (title: string) => screen.getByText(title, { selector: 'strong' }).closest('li')!
+
+  it('stamps unlocked achievements and shows progress on locked ones', () => {
+    show(AchievementsSection, { ...full, wordCount: 2500, activity: null })
+    expect(stamp('First signal')).toHaveClass('award-unlocked')
+    expect(stamp('First signal')).toHaveTextContent('Unlocked')
+    expect(stamp('First signal')).toHaveTextContent('Send your first message.')
+    expect(stamp('First signal')).not.toHaveTextContent('/')
+    expect(stamp('Wordsmith')).toHaveClass('award-locked')
+    expect(stamp('Wordsmith')).toHaveTextContent('Locked')
+    expect(stamp('Wordsmith')).toHaveTextContent('Write 10,000 words.')
+    expect(stamp('Wordsmith')).toHaveTextContent('2,500/10,000')
+    const achievements = deriveArchetype({ ...full, wordCount: 2500, activity: null }).achievements
+    expect(screen.getAllByRole('listitem')).toHaveLength(achievements.length)
+    expect(screen.getByText(`${achievements.filter((item) => item.unlocked).length} of ${achievements.length} unlocked`)).toBeVisible()
+  })
+
+  it('locks everything in a quiet year', () => {
+    const container = show(AchievementsSection, quiet)
+    expect(container.querySelector('.award-unlocked')).toBeNull()
+    expect(stamp('First signal')).toHaveTextContent('0/1')
+  })
+})
+
+describe('ArchetypeSection', () => {
+  const unlockHint = 'A new export with activity data unlocks voice, reactions and screen time.'
+  const section = { id: 'archetype', index: '12', title: 'Archetype' } as const
+
+  function Harness(props: Partial<SectionProps>) {
+    const stats = props.stats ?? full
+    const [mascot, setMascot] = useState(defaultMascotFor('balanced-echo', 'test'))
+    return <ArchetypeSection section={section} stats={stats} archetype={deriveArchetype(stats)} mascot={mascot} onMascotChange={setMascot} activityStream="analytics" {...props} />
+  }
+
+  it('explains the archetype next to the mascot', () => {
+    render(<Harness />)
+    const archetype = deriveArchetype(full)
+    expect(screen.getByRole('heading', { level: 3, name: archetype.title })).toBeVisible()
+    for (const text of [archetype.subtitle, archetype.description, ...archetype.explainers]) expect(screen.getByText(text)).toBeVisible()
+    expect(screen.getByText(`Level ${archetype.level} · Signal rarity ${archetype.rarity} / 99`)).toBeVisible()
+    expect(screen.getByRole('img', { name: 'Your signal mascot' })).toBeInTheDocument()
+  })
+
+  it('changes the mascot through the editor', async () => {
+    render(<Harness />)
+    await userEvent.click(screen.getByRole('button', { name: 'Star eyes' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Color green' }))
+    expect(screen.getByTestId('mascot')).toHaveAttribute('data-eyes', 'star')
+    expect(screen.getByTestId('mascot')).toHaveAttribute('data-palette', 'green')
+  })
+
+  it('calls the private screen and Card Studio handlers', async () => {
+    const onOpenPrivate = vi.fn()
+    const onOpenStudio = vi.fn()
+    render(<Harness onOpenPrivate={onOpenPrivate} onOpenStudio={onOpenStudio} />)
+    await userEvent.click(screen.getByRole('button', { name: 'What Discord knows' }))
+    expect(onOpenPrivate).toHaveBeenCalledOnce()
+    expect(onOpenStudio).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Open Card Studio' }))
+    expect(onOpenStudio).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    ['the package has no activity stream', { activityStream: null }, true],
+    ['the year has no activity', { stats: { ...full, activity: null } }, true],
+    ['the year has activity', {}, false],
+  ] as const)('handles the unlock hint when %s', (_label, props, shown) => {
+    render(<Harness {...props} />)
+    expect(screen.queryAllByText(unlockHint)).toHaveLength(shown ? 1 : 0)
   })
 })
 

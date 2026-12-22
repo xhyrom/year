@@ -23,8 +23,8 @@ function Harness() {
     expect(mascot()).toHaveAttribute('data-body', 'spiky')
     await user.click(screen.getByRole('button', { name: 'Headphones' }))
     expect(mascot()).toHaveAttribute('data-accessory', 'headphones')
-    await user.click(screen.getByRole('button', { name: 'Color coral' }))
-    expect(mascot()).toHaveAttribute('data-palette', 'coral')
+    await user.click(screen.getByRole('button', { name: 'Color red' }))
+    expect(mascot()).toHaveAttribute('data-palette', 'red')
     expect(screen.getByRole('button', { name: 'Star eyes' })).toHaveAttribute('aria-pressed', 'true')
   })
 
