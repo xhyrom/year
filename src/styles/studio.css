@@ -63,6 +63,7 @@
   .studio-controls { border-top: 1px solid var(--hair); border-left: 0; }
 }
 @media (max-width: 480px) {
-  .studio-masthead { position: static; height: auto; flex-wrap: wrap; padding-top: .6rem; padding-bottom: .75rem; }
+  /* Two classes, to win over the fixed height in report.css. */
+  .masthead.studio-masthead { position: static; height: auto; flex-wrap: wrap; padding-top: .6rem; padding-bottom: .75rem; }
   .studio-back { width: 100%; justify-content: space-between; flex-direction: row-reverse; }
 }

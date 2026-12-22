@@ -62,7 +62,7 @@
 .progress-view { min-height: 100svh; background: var(--paper); }
 .progress-body { max-width: 640px; margin: 0 auto; padding: clamp(2.5rem, 14vh, 8rem) 1rem 3rem; }
 .progress-body h1 { margin-bottom: 1.75rem; font-family: var(--font); font-size: 2.6rem; font-weight: 800; font-stretch: 70%; line-height: 1; }
-.progress-stages { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 .4rem; padding: 0; list-style: none; color: var(--muted); font-size: .85rem; font-stretch: 85%; }
+.progress-stages { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; margin: 0 0 .4rem; padding: 0; list-style: none; color: var(--muted); font-size: .85rem; font-stretch: 85%; }
 .progress-stages .is-done { color: var(--ink); }
 .progress-stages [aria-current] { color: var(--red); font-weight: 750; }
 .progress-track { height: 16px; padding: 2px; border: 1.5px solid var(--ink); background: var(--sheet); }

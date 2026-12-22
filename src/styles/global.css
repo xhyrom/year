@@ -23,4 +23,5 @@ h1, h2, h3 { font-family: var(--display); }
 .period-picker { display: flex; align-items: center; gap: 0.65rem; font-size: 0.82rem; color: var(--muted); }
 .period-picker select { border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--paper); padding: 0.55rem 1rem; font-weight: 750; }
 @media (max-width: 650px) { .period-picker > span { display: none; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+/* Zero, not nearly zero: any other duration would start a transition on every element. */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; } }

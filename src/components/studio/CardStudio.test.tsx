@@ -107,7 +107,7 @@ describe('CardStudio', () => {
   it('propagates explicit name visibility to all templates and export surfaces', async () => {
     const user = userEvent.setup()
     renderStudio()
-    await user.click(screen.getByRole('checkbox', { name: /Show server names/ }))
+    await user.click(screen.getByRole('checkbox', { name: /Show names/ }))
     for (const id of ['portrait', 'frequency', 'orbit', 'report']) {
       await user.click(screen.getByRole('button', { name: new RegExp(id === 'portrait' ? 'Signal Portrait' : id === 'frequency' ? 'Frequency' : id === 'orbit' ? 'Orbit' : 'Field Report') }))
       expect(screen.getByTestId(`export-card-${id}`).textContent).toContain('Night FM')

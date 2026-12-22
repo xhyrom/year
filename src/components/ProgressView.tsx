@@ -11,8 +11,9 @@ const stages: { id: ImportProgress['stage']; name: string; label: string }[] = [
 ]
 
 export function ProgressView({ progress, onCancel }: Props) {
-  const current = stages.findIndex(({ id }) => id === progress.stage)
-  const { label } = stages[current]
+  const steps = stages.filter(({ id }) => id !== 'activity' || progress.hasActivity || progress.stage === 'activity')
+  const current = steps.findIndex(({ id }) => id === progress.stage)
+  const { label } = steps[current]
   const value = progress.total ? Math.round(progress.current / progress.total * 100) : 5
   return (
     <main className="progress-view">
@@ -20,7 +21,7 @@ export function ProgressView({ progress, onCancel }: Props) {
       <div className="progress-body">
         <h1>Your data never leaves this window.</h1>
         <ol className="progress-stages">
-          {stages.map(({ id, name }, index) => <li key={id} className={index < current ? 'is-done' : undefined} aria-current={index === current ? 'step' : undefined}>{name}</li>)}
+          {steps.map(({ id, name }, index) => <li key={id} className={index < current ? 'is-done' : undefined} aria-current={index === current ? 'step' : undefined}>{name}</li>)}
         </ol>
         <div className="progress-track" role="progressbar" aria-label="Import progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
           <span style={{ width: `${value}%` }} />

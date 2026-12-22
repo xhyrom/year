@@ -6,6 +6,9 @@
 .rewind-card h1 { font-family: var(--font); font-weight: 800; font-stretch: 68%; line-height: .9; letter-spacing: -.01em; overflow-wrap: anywhere; text-wrap: balance; }
 .rewind-card :where(strong, dt, dd) { overflow-wrap: anywhere; }
 
+/* Clamped names clip at their box; the padding keeps the tail of a g or y inside it. */
+.rewind-card :is(.orbit-stop strong, .onair-slot strong, .report-rank strong, .crew-sidekick h1, .crew-group-head strong, .crew-roster strong) { padding-bottom: .1em; }
+
 .card-frame { position: absolute; inset: 40px; border: 3px solid var(--card-ink); }
 .card-mark { position: absolute; width: 48px; height: 48px; fill: none; stroke: var(--card-accent); stroke-width: 3; }
 .mark-tl { left: -25.5px; top: -25.5px; }.mark-tr { right: -25.5px; top: -25.5px; }.mark-bl { left: -25.5px; bottom: -25.5px; }.mark-br { right: -25.5px; bottom: -25.5px; }
@@ -74,11 +77,11 @@
 .orbit-routes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--card-fg); stroke-linejoin: round; }
 .orbit-hub { position: absolute; left: 50%; transform: translateX(-50%); }
 .orbit-stop { position: absolute; width: 285px; }.stop-left { left: 0; }.stop-right { right: 0; text-align: right; }.stop-middle { left: 50%; transform: translateX(-50%); text-align: center; }
-.orbit-stop strong { font-size: 48px; font-weight: 800; font-stretch: 72%; line-height: 1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }.orbit-stop strong.name-l { font-size: 42px; }.orbit-stop strong.name-xl { font-size: 36px; }
+.orbit-stop strong { --fit: calc(285px / var(--longest-word) / .5); font-size: clamp(30px, var(--fit), 48px); font-weight: 800; font-stretch: 72%; line-height: 1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }.orbit-stop strong.name-l { font-size: clamp(30px, var(--fit), 42px); }.orbit-stop strong.name-xl { font-size: clamp(30px, var(--fit), 36px); }
 .orbit-stop span { display: block; margin-top: 6px; font-size: 30px; font-weight: 600; font-stretch: 85%; }
 .orbit-empty { position: absolute; left: 0; right: 0; text-align: center; font-size: 34px; }
 .card-orbit:not([data-format='story']) .orbit-heading h1 { font-size: 74px; }.card-orbit:not([data-format='story']) .orbit-heading p { margin-top: 8px; font-size: 24px; }
-.card-orbit:not([data-format='story']) .orbit-stop strong { font-size: 38px; }.card-orbit:not([data-format='story']) .orbit-stop strong.name-l { font-size: 34px; }.card-orbit:not([data-format='story']) .orbit-stop strong.name-xl { font-size: 29px; }.card-orbit:not([data-format='story']) .orbit-stop span { font-size: 25px; }
+.card-orbit:not([data-format='story']) .orbit-stop strong { font-size: clamp(26px, var(--fit), 38px); }.card-orbit:not([data-format='story']) .orbit-stop strong.name-l { font-size: clamp(26px, var(--fit), 34px); }.card-orbit:not([data-format='story']) .orbit-stop strong.name-xl { font-size: clamp(26px, var(--fit), 29px); }.card-orbit:not([data-format='story']) .orbit-stop span { font-size: 25px; }
 
 /* Field report: a dense two-column timetable. */
 .report-title { display: grid; grid-template-columns: minmax(0, 1fr) 260px; align-items: center; gap: 40px; margin: auto 0; }
@@ -88,9 +91,9 @@
 .report-facts { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; margin: 30px 0 auto; border-top: 3px solid var(--card-ink); }
 .report-facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--card-fg); }
 .report-facts dt { flex: none; font-size: 27px; }.report-facts dd { font-size: 36px; font-weight: 800; font-stretch: 75%; line-height: 1.1; text-align: right; }
-.report-columns { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 44px; margin: auto 0; }
+.report-columns { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 44px; margin: auto 0; }
 .report-columns h2 { padding-bottom: 10px; border-bottom: 3px solid var(--card-ink); font-family: var(--font); font-size: 30px; font-weight: 750; font-stretch: 85%; line-height: 1.1; }
-.report-months { height: 330px; padding-top: 20px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 7px; }.report-months > div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 0; height: 100%; }.report-months i { flex: 0 1 auto; background: var(--card-secondary); }.report-months small { flex: none; padding-top: 6px; border-top: 2px solid var(--card-fg); font-size: 18px; font-stretch: 65%; text-align: center; line-height: 1; }
+.report-months { height: 330px; padding-top: 20px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 7px; }.report-months > div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 0; height: 100%; }.report-months i { flex: none; /* 26px is the month label */ height: calc((100% - 26px) * var(--share)); background: var(--card-secondary); }.report-months small { flex: none; padding-top: 6px; border-top: 2px solid var(--card-fg); font-size: 18px; font-stretch: 65%; text-align: center; line-height: 1; }
 .report-rank { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--card-fg); line-height: 1.1; }
 .report-rank strong { font-weight: 700; font-stretch: 80%; font-size: 27px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }.report-rank b { font-weight: 800; font-stretch: 75%; }
 .card-report:not([data-format='story']) .report-title { grid-template-columns: minmax(0, 1fr) 160px; }.card-report:not([data-format='story']) .report-title span { font-size: 27px; }.card-report:not([data-format='story']) .report-title h1 { margin-top: 6px; font-size: 92px; }
@@ -127,7 +130,7 @@
 /* Crew: the sidekick as the headline, the top group as a numbered roster. */
 .crew-sidekick { flex: none; margin: auto 0; }
 .crew-sidekick-name { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: center; gap: 40px; }.crew-sidekick-name span { font-size: 34px; font-weight: 700; font-stretch: 85%; }
-.crew-sidekick h1 { margin-top: 12px; color: var(--card-accent); font-size: 200px; line-height: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }.crew-sidekick h1.name-m { font-size: 164px; }.crew-sidekick h1.name-l { font-size: 116px; }.crew-sidekick h1.name-xl { font-size: 80px; -webkit-line-clamp: 4; }
+.crew-sidekick h1 { --fit: calc(588px / var(--longest-word) / .42); margin-top: 12px; color: var(--card-accent); font-size: clamp(64px, var(--fit), 200px); line-height: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }.crew-sidekick h1.name-m { font-size: clamp(64px, var(--fit), 164px); }.crew-sidekick h1.name-l { font-size: clamp(64px, var(--fit), 116px); }.crew-sidekick h1.name-xl { font-size: clamp(64px, var(--fit), 80px); -webkit-line-clamp: 4; }
 .crew-parts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 34px; padding: 22px 0; border-top: 3px solid var(--card-ink); border-bottom: 3px solid var(--card-ink); }
 .crew-parts > div { min-width: 0; padding: 0 18px; border-left: 2px solid var(--card-ink); }.crew-parts > div:first-child { padding-left: 0; border-left: 0; }
 .crew-parts dt { font-size: 56px; font-weight: 800; font-stretch: 68%; line-height: 1; white-space: nowrap; }.crew-parts dd { margin-top: 4px; font-size: 24px; font-stretch: 85%; line-height: 1.15; }

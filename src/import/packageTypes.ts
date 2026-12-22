@@ -14,6 +14,8 @@ export interface ImportProgress {
   stage: 'metadata' | 'messages' | 'activity' | 'summary'
   current: number
   total: number
+  /** Whether the package holds an activity log; unknown until its file list has been read. */
+  hasActivity?: boolean
 }
 
 export type ProgressCallback = (progress: ImportProgress) => void

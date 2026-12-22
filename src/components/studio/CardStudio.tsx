@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, Download, LoaderCircle, LockKeyhole, PackageOpen, Users } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { ArchetypeResult, CardFormat, CardTemplateId, PeriodStats } from '../../domain/rewind'
 import type { MascotConfig } from '../../domain/mascot'
@@ -36,8 +36,10 @@ export function CardStudio({ stats, archetype, mascot, onBack, onOpenPrivate }: 
   const exportRefs = useRef<Partial<Record<CardTemplateId, HTMLDivElement | null>>>({})
   const update = <K extends keyof CardOptions>(key: K, value: CardOptions[K]) => setChosen((current) => ({ ...current, [key]: value }))
 
-  useEffect(() => {
+  // Measured before the first paint, so a phone never sees the card at its desktop size.
+  useLayoutEffect(() => {
     if (!viewport.current || typeof ResizeObserver === 'undefined') return
+    setAvailableWidth(viewport.current.clientWidth)
     const observer = new ResizeObserver(([entry]) => setAvailableWidth(entry.contentRect.width))
     observer.observe(viewport.current)
     return () => observer.disconnect()
@@ -84,7 +86,7 @@ export function CardStudio({ stats, archetype, mascot, onBack, onOpenPrivate }: 
         <fieldset className="studio-group"><legend>Composition</legend><div className="template-options">{offered.map((template) => <button key={template.id} type="button" aria-label={`Design ${template.name}`} aria-pressed={options.template === template.id} onClick={() => update('template', template.id)}><span className={`template-icon icon-${template.id}`} /><span><strong>{template.name}</strong><small>{template.description}</small></span>{options.template === template.id && <Check size={15} aria-hidden="true" />}</button>)}</div></fieldset>
         <fieldset className="studio-group"><legend>Format</legend><div className="format-options">{formats.map((format) => <button key={format.id} type="button" aria-pressed={options.format === format.id} onClick={() => update('format', format.id)}>{format.label}</button>)}</div></fieldset>
         <fieldset className="studio-group"><legend>Palette</legend><div className="studio-palettes">{palettes.map((palette) => <button key={palette} type="button" aria-label={`Theme ${palette}`} aria-pressed={options.palette === palette} style={{ '--swatch': CARD_PALETTES[palette].background, '--swatch-accent': CARD_PALETTES[palette].accent, color: CARD_PALETTES[palette].foreground } as CSSProperties} onClick={() => update('palette', palette)}>{options.palette === palette && <Check size={17} strokeWidth={3} aria-hidden="true" />}</button>)}</div></fieldset>
-        <label className="privacy-toggle"><input type="checkbox" checked={options.showNames} onChange={(event) => update('showNames', event.target.checked)} /><span className="toggle-track"><i /></span><Users size={18} aria-hidden="true" /><span><strong>Show server names</strong><small>Off means neutral labels in every export.</small></span></label>
+        <label className="privacy-toggle"><input type="checkbox" checked={options.showNames} onChange={(event) => update('showNames', event.target.checked)} /><span className="toggle-track"><i /></span><Users size={18} aria-hidden="true" /><span><strong>Show names</strong><small>Off means neutral labels in every export.</small></span></label>
         <div className="local-export-note"><LockKeyhole size={16} aria-hidden="true" /><span>Exports contain no accounts, emails or message content.</span></div>
         {error && <p className="studio-error" role="alert">{error}</p>}
         <Keycap primary className="studio-download" disabled={busy !== null} onClick={downloadCurrent}>{busy === 'single' ? <LoaderCircle className="spin" size={19} /> : <Download size={19} />}Download PNG</Keycap>

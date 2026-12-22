@@ -84,10 +84,12 @@ function avatarDataUrl(bytes: Uint8Array, path: string): string {
 export async function parsePackage(entries: PackageEntry[], onProgress?: ProgressCallback): Promise<AnalysisResult> {
   const uniqueEntries = [...new Map(entries.map((entry) => [entry.path.toLowerCase(), entry])).values()]
   const warnings: string[] = []
-  onProgress?.({ stage: 'metadata', current: 0, total: uniqueEntries.length })
 
   const byPath = new Map(uniqueEntries.map((entry) => [entry.path, entry]))
   const layout = locatePackage(uniqueEntries.map((entry) => entry.path))
+  const hasActivity = layout.activity.shards.length > 0
+  const report: ProgressCallback = (progress) => onProgress?.({ ...progress, hasActivity })
+  report({ stage: 'metadata', current: 0, total: uniqueEntries.length })
   const locate = (path?: string): PackageEntry | undefined => (path ? byPath.get(path) : undefined)
 
   const userEntry = locate(layout.user)
@@ -189,7 +191,7 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
       throw new PackageError('INVALID_PACKAGE')
     }
     completed += 1
-    onProgress?.({ stage: 'messages', current: completed, total: transcripts.length })
+    report({ stage: 'messages', current: completed, total: transcripts.length })
   }
 
   const serverNames = new Map<string, string>()
@@ -218,7 +220,7 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
     const seenTypes = new Set<string>()
     const candidate = createActivityAccumulator({ seenTypes, channels, serverNames, serversNow })
     try {
-      const read = await readActivityStream(shardEntries, (event) => candidate.add(event), onProgress)
+      const read = await readActivityStream(shardEntries, (event) => candidate.add(event), report)
       for (const type of read.seenTypes) seenTypes.add(type)
       for (const [type, count] of read.invalid) warnings.push(`${count} ${type} events could not be read.`)
       activity = candidate
@@ -258,7 +260,7 @@ export async function parsePackage(entries: PackageEntry[], onProgress?: Progres
     counters: (year) => activity?.privateCounters(year) ?? null,
     adTraits: findAdTraits(adFiles),
   })
-  onProgress?.({ stage: 'summary', current: 1, total: 1 })
+  report({ stage: 'summary', current: 1, total: 1 })
   return { profile, years, yearOptions, warnings, source: 'package', activityStream: activity ? layout.activity.stream : null, privateInsights }
 }
 

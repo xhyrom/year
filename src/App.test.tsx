@@ -64,6 +64,15 @@ describe('App import and demo flow', () => {
     }
   })
 
+  it('goes back to the top when another year is chosen', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Launch demo' }))
+    document.documentElement.scrollTop = 900
+    await user.selectOptions(screen.getByLabelText('Choose year'), '2024')
+    expect(document.documentElement.scrollTop).toBe(0)
+  })
+
   it('does not restore demo or imported aggregates after a fresh mount', async () => {
     const user = userEvent.setup()
     const first = render(<App />)

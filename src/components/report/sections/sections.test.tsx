@@ -103,15 +103,10 @@ describe('OpeningSection', () => {
     expect(screen.queryByText('Reactions added')).not.toBeInTheDocument()
   })
 
-  it('says so when the year is quiet', () => {
-    show(OpeningSection, quiet)
-    expect(screen.getByText('A quiet year on the air.')).toBeVisible()
-  })
-
-  it('does not call a year with voice time quiet', () => {
-    show(OpeningSection, { ...quiet, activity: fixtureActivity })
-    expect(valueOf('In voice')).toHaveTextContent('128 h')
-    expect(screen.queryByText('A quiet year on the air.')).not.toBeInTheDocument()
+  it.each([['nothing else', null], ['activity', fixtureActivity]])('states plainly that a year with %s has no sent messages', (_label, activity) => {
+    const container = show(OpeningSection, { ...quiet, activity })
+    expect(screen.getByText('This export has no sent messages for 2025.')).toBeVisible()
+    expect(container).not.toHaveTextContent(/quiet/i)
   })
 })
 
@@ -139,16 +134,9 @@ describe('PlacesSection', () => {
     expect(rowOf('Top servers', 'Server 7')).toHaveTextContent('1,000')
   })
 
-  it('splits messages and voice by kind of place', () => {
-    show(PlacesSection)
-    const messages = screen.getByRole('group', { name: 'Where your messages went' })
-    for (const text of ['60% servers', '25% direct messages', '15% group chats']) expect(messages).toHaveTextContent(text)
-    expect(screen.getByRole('group', { name: 'Where your voice time went' })).toHaveTextContent('50% servers')
-  })
-
-  it('hides the voice split when unknown and copes without servers', () => {
-    show(PlacesSection, { ...full, topServers: [], people: { ...full.people, voiceSplit: null } })
-    expect(screen.queryByRole('group', { name: 'Where your voice time went' })).not.toBeInTheDocument()
+  it('leaves the splits to the people section and copes without servers', () => {
+    show(PlacesSection, { ...full, topServers: [] })
+    expect(screen.queryByRole('group')).not.toBeInTheDocument()
     expect(screen.getByText('No server activity this year.')).toBeVisible()
   })
 })

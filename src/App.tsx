@@ -10,8 +10,14 @@ import { useRewind } from './state/useRewind'
 
 export function App() {
   const rewind = useRewind()
-  // The report is long; the next screen must not open at the scroll position left behind.
-  useLayoutEffect(() => { document.documentElement.scrollTop = 0 }, [rewind.phase])
+  // The report is long; the next screen or year must not open at the scroll position left behind.
+  useLayoutEffect(() => {
+    const toTop = () => { document.documentElement.scrollTop = 0 }
+    toTop()
+    // A smooth tab jump that is still running can move the page once more before it stops.
+    const frame = requestAnimationFrame(toTop)
+    return () => cancelAnimationFrame(frame)
+  }, [rewind.phase, rewind.selectedYear])
 
   if (rewind.phase === 'importing') return <ProgressView progress={rewind.progress} onCancel={rewind.cancelImport} />
   if (!rewind.analysis || !rewind.stats || !rewind.archetype || rewind.selectedYear === null || rewind.phase === 'landing') {

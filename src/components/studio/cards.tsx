@@ -21,6 +21,11 @@ function nameSize(label: string): string | undefined {
   return label.length > 8 ? 'name-m' : undefined
 }
 
+/** For the CSS that shrinks a name until its longest unbreakable word fits on one line. */
+function wordFit(label: string): CSSProperties {
+  return { '--longest-word': Math.max(1, ...label.split(/[\s-]+/).map((word) => word.length)) } as CSSProperties
+}
+
 interface Props { stats: PeriodStats; archetype: ArchetypeResult; options: CardOptions }
 
 /** The ink frame with a printer's registration mark on each corner. */
@@ -140,7 +145,7 @@ function Orbit({ stats, options }: Props) {
         {stops.map(({ place, x, y }, index) => <g key={place.id}><circle cx={x} cy={y} r="22" style={STOP_RING} /><text x={x} y={y + 9} textAnchor="middle" style={STOP_NUMBER}>{index + 1}</text></g>)}
       </svg>
       <div className="orbit-hub" style={{ top: map.hub - map.radius, width: map.radius * 2 }}><MascotStamp avatar={options.avatar} /></div>
-      {stops.map(({ place, side, y }) => <div key={place.id} className={`orbit-stop stop-${side}`} data-testid="orbit-stop" style={{ top: y + 32 }}><strong className={nameSize(place.label)}>{place.label}</strong><span>{number.format(place.count)}</span></div>)}
+      {stops.map(({ place, side, y }) => <div key={place.id} className={`orbit-stop stop-${side}`} data-testid="orbit-stop" style={{ top: y + 32 }}><strong className={nameSize(place.label)} style={wordFit(place.label)}>{place.label}</strong><span>{number.format(place.count)}</span></div>)}
       {places.length === 0 && <p className="orbit-empty" style={{ top: map.hub + map.radius + 40 }}>Your orbit is quiet this year.</p>}
     </div>
     <Signature stats={stats} />
@@ -170,7 +175,7 @@ function Report({ stats, archetype, options }: Props) {
     <div className="report-summary"><strong>{archetype.title}</strong><p>{archetype.explainers[0]}</p></div>
     <dl className="report-facts">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     <div className="report-columns">
-      <div><h2>Messages by month</h2><div className="report-months">{stats.monthly.map((count, index) => <div key={months[index]}><i style={{ height: `${count / max * 100}%` }} /><small>{months[index]}</small></div>)}</div></div>
+      <div><h2>Messages by month</h2><div className="report-months">{stats.monthly.map((count, index) => <div key={months[index]}><i style={{ '--share': count / max } as CSSProperties} /><small>{months[index]}</small></div>)}</div></div>
       {places.length > 0 && <div className="report-places"><h2>Strongest places</h2>{places.map((place, index) => <div className="report-rank" key={place.id}><span>{index + 1}</span><strong>{place.label}</strong><b>{number.format(place.count)}</b></div>)}</div>}
     </div>
     <Signature stats={stats} />
@@ -234,7 +239,7 @@ function Crew({ stats, options }: Props) {
   return <>
     <Header year={stats.year} label="crew roster" />
     {sidekick && <section className="crew-sidekick" data-testid="crew-sidekick">
-      <div className="crew-sidekick-name"><div><span>Sidekick of the year</span><h1 className={nameSize(sidekick.label)}>{sidekick.label}</h1></div><MascotStamp avatar={options.avatar} /></div>
+      <div className="crew-sidekick-name"><div><span>Sidekick of the year</span><h1 className={nameSize(sidekick.label)} style={wordFit(sidekick.label)}>{sidekick.label}</h1></div><MascotStamp avatar={options.avatar} /></div>
       <dl className="crew-parts">{sidekickLedger(sidekick).map(([value, label]) => <div key={label}><dt>{value}</dt><dd>{label}</dd></div>)}</dl>
       <p className="crew-why">Counted from what you sent: messages, mentions and calls.</p>
     </section>}

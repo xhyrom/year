@@ -75,9 +75,17 @@ describe('parsePackage', () => {
     )))
     wrapped.push(entry('Discord Data/Actividad/analytics/events-2025-00000-of-00001.json', activity))
     const progress: string[] = []
-    const result = await parsePackage(wrapped, (p) => progress.push(p.stage))
+    const announced = new Set<boolean | undefined>()
+    const result = await parsePackage(wrapped, (p) => { progress.push(p.stage); announced.add(p.hasActivity) })
+    expect([...announced]).toEqual([true])
     expect(result.warnings).toContain('1 join_voice_channel events could not be read.')
     expect(progress).toContain('activity')
+  })
+
+  it('announces from the start that a package has no activity', async () => {
+    const announced = new Set<boolean | undefined>()
+    await parsePackage(packageEntries('json'), (p) => announced.add(p.hasActivity))
+    expect([...announced]).toEqual([false])
   })
 
   const shard = (folder: string, lines: string[]) => entry(`${folder}/events-2025-00000-of-00001.json`, lines.join('\n'))

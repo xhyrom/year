@@ -1,6 +1,6 @@
 /* The bar heights also set the scrollspy strip in ReportPage.tsx. */
 :root { --masthead-height: 60px; --tabs-height: 44px; }
-.rewind-app { background: var(--paper); }
+.rewind-app { min-height: 100svh; background: var(--paper); }
 
 .masthead { position: sticky; z-index: 3; top: 0; height: var(--masthead-height); padding: 0 clamp(1rem, 3vw, 2.5rem); display: flex; align-items: center; gap: .75rem 1.25rem; border-bottom: 3px solid var(--ink); background: var(--paper); }
 .masthead .wordmark { margin-right: auto; }
@@ -16,7 +16,8 @@
 
 .report-body { max-width: 1480px; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; }
 .report-section { min-width: 0; scroll-margin-top: calc(var(--masthead-height) + var(--tabs-height) + 1rem); }
-.report-section:focus { outline: none; }
+/* Focus lands here after a tab jump; only keyboard users get the marker. */
+.report-section:focus-visible { outline: 2px solid var(--red); outline-offset: .6rem; }
 /* Room for the last section to reach the top, so its tab can become active. */
 .report-section:last-child { min-height: calc(100svh - var(--masthead-height) - var(--tabs-height) - 4rem); }
 .report-placeholder { margin: 0; color: var(--muted); }

@@ -79,7 +79,7 @@ export function Landing({ onFile, onDemo, error }: Props) {
       <main className="landing-body">
         <section className="landing-hero">
           <div className="hero-copy">
-            <h1>Your year.<br />Your <RedLoop>signal.</RedLoop></h1>
+            <h1>Your year.{' '}<br />Your <RedLoop>signal.</RedLoop></h1>
             <p className="hero-intro">See when your channels came alive, which places kept you on frequency, and which archetype you became. Based entirely on your own messages.</p>
             <ImportDropzone onFile={onFile} />
             {error && <div className="import-error" role="alert"><strong>This import did not work.</strong><p>{error}</p></div>}
