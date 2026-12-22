@@ -1,11 +1,27 @@
 import { SectionHead } from '../../retro/SectionHead'
+import { HourWave } from '../charts/HourWave'
+import { WeekdayGrid } from '../charts/WeekdayGrid'
+import { YearHeatmap } from '../charts/YearHeatmap'
 import type { SectionProps } from './sectionProps'
 
-export function RhythmSection({ section }: SectionProps) {
+export function RhythmSection({ section, stats }: SectionProps) {
   return (
     <>
       <SectionHead index={section.index} title={section.title} note={section.note} />
-      <p className="report-placeholder">Your hours, weekdays and year calendar will appear here.</p>
+      <div className="rhythm-grid">
+        <div className="chart-panel">
+          <h3>Around the clock</h3>
+          <HourWave values={stats.hourly} />
+        </div>
+        <div className="chart-panel">
+          <h3>Days of the week</h3>
+          <WeekdayGrid values={stats.weekdays} />
+        </div>
+        <div className="chart-panel rhythm-year">
+          <h3>Every day of {stats.year}</h3>
+          <YearHeatmap year={stats.year} daily={stats.daily} />
+        </div>
+      </div>
     </>
   )
 }

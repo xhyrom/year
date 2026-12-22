@@ -29,3 +29,35 @@
 
 .report-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; margin-top: 1rem; }
 .report-actions p { margin: 0; color: var(--muted); font-size: .85rem; }
+
+.rhythm-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@media (min-width: 900px) {
+  .rhythm-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .rhythm-year { grid-column: 1 / -1; }
+}
+
+.chart-panel { min-width: 0; padding: .75rem .85rem; border: 1px solid var(--hair); background: var(--sheet); }
+.chart-panel h3 { margin: 0 0 .75rem; font-family: var(--font); font-size: 1rem; font-weight: 750; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart g:focus { outline: none; }
+.chart-hit { fill: transparent; }
+.chart g:hover .chart-hit, .chart g:focus .chart-hit { fill: rgb(20 20 20 / .06); }
+.chart g:focus-visible .chart-hit { stroke: var(--ink); stroke-width: 1.5; }
+.chart-bar { fill: var(--ink); }
+.chart .chart-peak { fill: var(--red); }
+.chart-axis { stroke: var(--ink); stroke-width: 1.5; }
+.chart-rule { stroke: var(--hair); }
+.chart-area { fill: var(--tint); }
+.chart-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.chart-dot { fill: var(--ink); opacity: 0; }
+.chart g:hover .chart-dot, .chart g:focus .chart-dot { opacity: 1; }
+.chart .chart-peak-label { fill: var(--red); font-weight: 750; }
+.chart-day:hover { stroke: var(--ink); stroke-width: 1.5; }
+.chart-day:focus-visible { outline: none; stroke: var(--ink); stroke-width: 2.5; }
+.chart-tip { position: absolute; z-index: 1; width: max-content; max-width: 100%; padding: .2rem .45rem; background: var(--ink); color: var(--sheet); font-size: .8rem; pointer-events: none; }
+/* The drawings shrink with their viewBox, so phones need bigger lettering to stay legible. */
+@media (max-width: 600px) {
+  .chart-months text, .chart-hours text { font-size: 17px; }
+}
