@@ -12,8 +12,6 @@
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
-    "@fontsource-variable/bricolage-grotesque": "^5.2.8",
-    "@fontsource-variable/dm-sans": "^5.2.6",
     "@zip.js/zip.js": "^2.7.62",
     "html-to-image": "^1.11.13",
     "lucide-react": "^0.468.0",

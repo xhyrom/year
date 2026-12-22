@@ -15,17 +15,9 @@
   --amber-soft: #fbefdc;
   --green: #1f6a3b;
   --green-soft: #e4f1e8;
-  --cobalt: #4646d8;
-  --cobalt-dark: #3535b7;
-  --ice: #e4edf2;
   --paper: #fbfbf7;
-  --butter: #f2d76e;
-  --coral: #ff826e;
-  --mint: #8fd6ba;
-  --line: rgba(20, 33, 61, 0.18);
   --muted: #6f6c66;
   --font: 'Archivo Variable', Arial, sans-serif;
   --display: var(--font);
   --body: var(--font);
-  --radius: 24px;
 }
