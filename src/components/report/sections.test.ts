@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createDemoAnalysis } from '../../domain/demo'
 import type { PeriodStats } from '../../domain/rewind'
 import { aggregateMessages } from '../../domain/statistics'
-import { fixtureActivity } from '../../test/recapFixtures'
+import { emptyActivity, fixtureActivity, noPeople, voiceOnlyPeople } from '../../test/recapFixtures'
 import { reportSections } from './sections'
 
 const demo = createDemoAnalysis()
@@ -41,5 +41,17 @@ describe('reportSections', () => {
 
   it('keeps opening, achievements and archetype for an empty year', () => {
     expect(reportSections(empty).map(({ id, index }) => [id, index])).toEqual([['opening', '01'], ['achievements', '02'], ['archetype', '03']])
+  })
+
+  it('drops people without DM or group messages and without a sidekick', () => {
+    expect(ids({ ...full, people: { ...noPeople, split: { servers: 1, dms: 0, groups: 0 } } })).not.toContain('people')
+  })
+
+  it('keeps people for a sidekick known only from calls in a year without messages', () => {
+    expect(ids({ ...full, messageCount: 0, people: voiceOnlyPeople })).toEqual(['opening', 'people', 'on-air', 'screen-time', 'achievements', 'archetype'])
+  })
+
+  it('drops activity sections when activity holds only unknown parts', () => {
+    expect(ids({ ...full, messageCount: 0, people: noPeople, activity: emptyActivity })).toEqual(['opening', 'achievements', 'archetype'])
   })
 })

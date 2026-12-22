@@ -1,13 +1,18 @@
+import { useLayoutEffect } from 'react'
 import { Landing } from './components/Landing'
 import { PeriodPicker } from './components/PeriodPicker'
 import { PrivateInsightsView } from './components/PrivateInsightsView'
 import { ProgressView } from './components/ProgressView'
-import { Recap } from './components/Recap'
+import { ReportPage } from './components/report/ReportPage'
+import { Keycap } from './components/retro/Keycap'
 import { CardStudio } from './components/studio/CardStudio'
 import { useRewind } from './state/useRewind'
 
 export function App() {
   const rewind = useRewind()
+  // The report is long; the next screen must not open at the scroll position left behind.
+  useLayoutEffect(() => { document.documentElement.scrollTop = 0 }, [rewind.phase])
+
   if (rewind.phase === 'importing') return <ProgressView progress={rewind.progress} onCancel={rewind.cancelImport} />
   if (!rewind.analysis || !rewind.stats || !rewind.archetype || rewind.selectedYear === null || rewind.phase === 'landing') {
     return <Landing onFile={rewind.importFile} onDemo={rewind.startDemo} error={rewind.error} />
@@ -17,12 +22,12 @@ export function App() {
     return <CardStudio stats={rewind.stats} archetype={rewind.archetype} mascot={rewind.mascot} onBack={() => rewind.setPhase('recap')} onOpenPrivate={rewind.openPrivate} />
   }
 
-  const appBar = <header className="app-bar"><span className="wordmark"><span>re</span><i>/</i>wind</span><PeriodPicker years={rewind.analysis.yearOptions} selected={rewind.selectedYear} onChange={rewind.selectYear} /><button className="button button-quiet" type="button" onClick={rewind.goHome}>New import</button></header>
+  const masthead = <header className="masthead"><span className="wordmark"><span>re</span><i>/</i>wind</span><PeriodPicker years={rewind.analysis.yearOptions} selected={rewind.selectedYear} onChange={rewind.selectYear} /><Keycap onClick={rewind.goHome}>New import</Keycap></header>
 
   if (rewind.phase === 'private') {
     return (
       <main className="rewind-app">
-        {appBar}
+        {masthead}
         <PrivateInsightsView insights={rewind.analysis.privateInsights} year={rewind.selectedYear} source={rewind.analysis.source} onBack={() => rewind.setPhase('recap')} onOpenStudio={() => rewind.setPhase('studio')} />
       </main>
     )
@@ -30,8 +35,8 @@ export function App() {
 
   return (
     <main className="rewind-app">
-      {appBar}
-      <Recap key={rewind.selectedYear} stats={rewind.stats} archetype={rewind.archetype} mascot={rewind.mascot} onMascotChange={rewind.setMascot} onOpenStudio={() => rewind.setPhase('studio')} onOpenPrivate={rewind.openPrivate} warnings={rewind.analysis.warnings} activityStream={rewind.analysis.activityStream} />
+      {masthead}
+      <ReportPage key={rewind.selectedYear} stats={rewind.stats} archetype={rewind.archetype} mascot={rewind.mascot} onMascotChange={rewind.setMascot} onOpenStudio={() => rewind.setPhase('studio')} onOpenPrivate={rewind.openPrivate} warnings={rewind.analysis.warnings} activityStream={rewind.analysis.activityStream} />
     </main>
   )
 }

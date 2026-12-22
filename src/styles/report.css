@@ -1,0 +1,31 @@
+/* The bar heights also set the scrollspy strip in ReportPage.tsx. */
+.rewind-app { --masthead-height: 60px; --tabs-height: 44px; background: var(--paper); }
+
+.masthead { position: sticky; z-index: 3; top: 0; height: var(--masthead-height); padding: 0 clamp(1rem, 3vw, 2.5rem); display: flex; align-items: center; gap: .75rem 1.25rem; border-bottom: 3px solid var(--ink); background: var(--paper); }
+.masthead .wordmark { margin-right: auto; font-family: var(--font); font-size: 1.7rem; font-weight: 800; font-stretch: 70%; letter-spacing: -.01em; }
+.masthead .wordmark span { color: inherit; }
+.masthead .wordmark i { margin: 0 .04em; color: var(--red); font-weight: 800; }
+.masthead .period-picker select { min-height: 36px; padding: .3rem .6rem; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--sheet); font-variant-numeric: tabular-nums; }
+.masthead .keycap { min-height: 36px; padding: .3rem .75rem; }
+
+.report-tabs { position: sticky; z-index: 2; top: var(--masthead-height); height: var(--tabs-height); padding: 0 clamp(1rem, 3vw, 2.5rem); display: flex; gap: 1.25rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--hair); background: var(--paper); }
+.report-tabs::-webkit-scrollbar { display: none; }
+.report-tabs button { flex: none; padding: 3px 0 0; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--ink-2); font-weight: 600; font-stretch: 85%; white-space: nowrap; transition: border-color 120ms ease; }
+.report-tabs button:hover { border-bottom-color: var(--hair); color: var(--ink); }
+.report-tabs button[aria-current] { border-bottom-color: var(--red); color: var(--ink); }
+.report-tabs button:focus-visible { outline-offset: -3px; }
+
+.report-body { max-width: 1480px; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; }
+.report-section { min-width: 0; scroll-margin-top: calc(var(--masthead-height) + var(--tabs-height) + 1rem); }
+.report-section:focus { outline: none; }
+/* Room for the last section to reach the top, so its tab can become active. */
+.report-section:last-child { min-height: calc(100svh - var(--masthead-height) - var(--tabs-height) - 4rem); }
+.report-placeholder { margin: 0; color: var(--muted); }
+
+.report-warnings { margin-top: 1rem; border: 1px solid var(--amber); background: var(--amber-soft); }
+.report-warnings button { width: 100%; min-height: 40px; padding: .5rem .75rem; border: 0; background: transparent; color: var(--amber); font-weight: 650; text-align: left; }
+.report-warnings small { margin-left: .4rem; text-decoration: underline; text-underline-offset: 3px; }
+.report-warnings ul { margin: 0; padding: 0 .75rem .65rem 1.9rem; overflow-wrap: anywhere; }
+
+.report-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; margin-top: 1rem; }
+.report-actions p { margin: 0; color: var(--muted); font-size: .85rem; }
