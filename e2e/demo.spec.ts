@@ -177,6 +177,41 @@ test('keyboard users see where a tab took them, and another year starts at the t
   await expect(tab(page, 'On air')).toHaveCount(0)
 })
 
+for (const [device, viewport] of [['desktop', { width: 1440, height: 1000 }], ['mobile', { width: 390, height: 844 }]] as const) {
+  test(`Shift+Tab never leaves focus under the sticky bars on ${device}`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openDemo(page)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await page.getByRole('button', { name: 'Open Card Studio' }).focus()
+    const hidden: string[] = []
+    let checked = 0
+    for (;;) {
+      await page.keyboard.press('Shift+Tab')
+      const focused = await page.evaluate(() => {
+        const element = document.activeElement!
+        if (!element.closest('.report-body')) return null
+        const box = element.getBoundingClientRect()
+        const bars = document.querySelector('.report-tabs')!.getBoundingClientRect().bottom
+        // A whole section may be taller than the screen: only its top has to clear the bars.
+        const fits = element.classList.contains('report-section') || box.bottom <= window.innerHeight + 1
+        return { name: element.getAttribute('aria-label') ?? element.textContent ?? element.tagName, visible: box.top >= bars - 1 && fits }
+      })
+      if (!focused) break
+      checked += 1
+      if (!focused.visible) hidden.push(focused.name)
+    }
+    expect(checked).toBeGreaterThan(30)
+    expect(hidden).toEqual([])
+    // The bars themselves take focus without moving the page.
+    await page.evaluate(() => window.scrollTo(0, 600))
+    await tab(page, 'Volume').focus()
+    // Back through the tabs and into the masthead.
+    for (let step = 0; step < 3; step += 1) await page.keyboard.press('Shift+Tab')
+    expect(await page.evaluate(() => window.scrollY)).toBe(600)
+  })
+}
+
 test('reduced motion jumps to a section at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openDemo(page)

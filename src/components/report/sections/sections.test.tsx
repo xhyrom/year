@@ -18,6 +18,7 @@ import { OnAirSection } from './OnAirSection'
 import { OpeningSection } from './OpeningSection'
 import { PeopleSection } from './PeopleSection'
 import { PlacesSection } from './PlacesSection'
+import { RhythmSection } from './RhythmSection'
 import { ScreenTimeSection } from './ScreenTimeSection'
 import type { SectionProps } from './sectionProps'
 import { VolumeSection } from './VolumeSection'
@@ -103,10 +104,37 @@ describe('OpeningSection', () => {
     expect(screen.queryByText('Reactions added')).not.toBeInTheDocument()
   })
 
-  it.each([['nothing else', null], ['activity', fixtureActivity]])('states plainly that a year with %s has no sent messages', (_label, activity) => {
+  const headline = (container: HTMLElement) => [...container.querySelectorAll('.kpi-row dt')].map((term) => term.textContent)
+  const silent = (activity: ActivityStats | null) => {
     const container = show(OpeningSection, { ...quiet, activity })
     expect(screen.getByText('This export has no sent messages for 2025.')).toBeVisible()
-    expect(container).not.toHaveTextContent(/quiet/i)
+    expect(screen.queryByText('Messages')).not.toBeInTheDocument()
+    expect(screen.queryByText('Active days')).not.toBeInTheDocument()
+    return container
+  }
+
+  it('leads an activity-only year with voice time, then app opens and reactions', () => {
+    const container = silent(fixtureActivity)
+    expect(headline(container)).toEqual(['In voice', 'App opens', 'Reactions added'])
+    expect(valueOf('In voice')).toHaveClass('kpi-accent')
+    expect(valueOf('App opens')).toHaveTextContent('2,311')
+    expect(container.querySelectorAll('.kpi-accent')).toHaveLength(1)
+  })
+
+  it('accents the first activity number there is', () => {
+    const container = silent({ ...fixtureActivity, voice: null })
+    expect(headline(container)).toEqual(['App opens', 'Reactions added'])
+    expect(valueOf('App opens')).toHaveClass('kpi-accent')
+  })
+
+  it.each([
+    ['no activity', null],
+    ['only unknown parts', emptyActivity],
+    ['only zeroes', { ...emptyActivity, app: { ...emptyActivity.app, opens: 0 }, reactions: { count: 0, top: [] } }],
+  ])('shows a quiet note instead of numbers with %s', (_label, activity) => {
+    const container = silent(activity)
+    expect(container.querySelector('.kpi-row')).toBeNull()
+    expect(screen.getByText('No voice time, app opens or reactions to show for this year.')).toHaveClass('report-quiet')
   })
 })
 
@@ -119,6 +147,27 @@ describe('VolumeSection', () => {
     expect(valueOf('Attachments')).toHaveTextContent('1,017')
     expect(valueOf('Average words per message')).toHaveTextContent(/^8$/)
     expect(valueOf('Longest streak')).toHaveTextContent('31 days')
+    expect(valueOf('Messages per active day')).toHaveTextContent(/^58\.8$/)
+  })
+
+  it('leaves out messages per active day without active days', () => {
+    show(VolumeSection, { ...full, messageCount: 0, activeDays: 0 })
+    expect(screen.queryByText('Messages per active day')).not.toBeInTheDocument()
+  })
+})
+
+describe('RhythmSection', () => {
+  it('names the busiest day and the night share', () => {
+    show(RhythmSection, { ...full, busiestDay: { date: '2025-03-12', count: 1042 }, nightRatio: 0.41 })
+    expect(valueOf('Busiest day')).toHaveTextContent('12 March 2025')
+    expect(valueOf('Busiest day')).toHaveTextContent('1,042 messages')
+    expect(valueOf('Sent between 22:00 and 06:00')).toHaveTextContent('41%')
+  })
+
+  it('leaves both out of a year without messages', () => {
+    show(RhythmSection, quiet)
+    expect(screen.queryByText('Busiest day')).not.toBeInTheDocument()
+    expect(screen.queryByText('Sent between 22:00 and 06:00')).not.toBeInTheDocument()
   })
 })
 

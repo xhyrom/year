@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 interface Tip { text: string; x: number; y: number }
 
@@ -12,7 +12,6 @@ export type ChartPoint = (text: string, x: number, y: number) => {
   onBlur: () => void
   onPointerEnter: () => void
   onPointerLeave: () => void
-  onKeyDown?: (event: KeyboardEvent<SVGElement>) => void
 }
 
 interface ChartFrameProps {

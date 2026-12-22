@@ -8,7 +8,7 @@ import type { SectionProps } from './sectionProps'
 const decimal = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 })
 
 export function VolumeSection({ section, stats }: SectionProps) {
-  const { busiestMonth } = stats
+  const { busiestMonth, messageCount, activeDays } = stats
   return (
     <>
       <SectionHead index={section.index} title={section.title} note="from your own messages" />
@@ -24,6 +24,7 @@ export function VolumeSection({ section, stats }: SectionProps) {
             { label: 'Characters', value: number.format(stats.characterCount) },
             { label: 'Attachments', value: number.format(stats.attachmentCount) },
             { label: 'Average words per message', value: decimal.format(stats.averageWords) },
+            ...(activeDays > 0 ? [{ label: 'Messages per active day', value: decimal.format(messageCount / activeDays) }] : []),
             { label: 'Longest streak', value: formatCount(stats.longestStreak, 'day') },
             ...(busiestMonth ? [{ label: 'Busiest month', value: formatStatsMonth(stats.year, busiestMonth.month), note: messagesText(busiestMonth.count) }] : []),
           ]} />
