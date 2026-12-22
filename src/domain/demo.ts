@@ -90,7 +90,7 @@ const demoYears: Record<number, DemoYear> = {
     hours: [3, 1, .5, 0, 0, 0, .5, 2, 3, 3, 3, 4, 5, 4, 4, 6, 8, 9, 11, 12, 12, 9, 6, 4],
     months: [.5, .6, .8, .7, 1, 1.2, 1.4, 1.1, .8, .9, 1, 1.2],
     quiet: [[20, 31, .1], [92, 97, 0], [250, 259, .1]],
-    spikes: [150, 189, 341],
+    spikes: [150, 189, 341, 366], // 366: New Year's Eve of a leap year
   },
 }
 
@@ -102,7 +102,8 @@ const channelActivity = [30, 17, 14, 18, 21]
 function demoMessages(year: number): RewindMessage[] {
   const { messages, hours, months, quiet, spikes } = demoYears[year]
   const random = seeded(year)
-  const days = Array.from({ length: 365 }, (_, index) => {
+  const length = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86_400_000
+  const days = Array.from({ length }, (_, index) => {
     const day = index + 1
     const date = new Date(year, 0, day)
     const slow = quiet.find(([from, to]) => day >= from && day <= to)?.[2] ?? 1

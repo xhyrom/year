@@ -24,7 +24,7 @@ Rewind looks like a printed timetable: off-white paper, black ink, hairline rule
 
 ## Run locally
 
-Requires Node.js 22.12+ (Node 24 recommended) and npm.
+Requires Node.js 22.13+ (Node 24 recommended) and npm.
 
 ```bash
 npm install
@@ -49,7 +49,7 @@ Typical settings for Vercel, Netlify or another static provider:
 - **Build command:** `npm run build`
 - **Install command:** `npm install`
 - **Publish/output directory:** `dist`
-- **Node version:** 22.12+ or 24
+- **Node version:** 22.13+ or 24
 
 There are no environment variables, serverless functions, API keys or runtime services to configure. Fonts and artwork are bundled locally.
 

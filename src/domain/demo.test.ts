@@ -72,6 +72,10 @@ describe('createDemoAnalysis', () => {
     expect(habits.gifMessages).toBeGreaterThan(0)
   })
 
+  it('reaches the last day of a leap year', () => {
+    expect(createDemoAnalysis().years[2024].daily.map(({ date }) => date)).toContain('2024-12-31')
+  })
+
   it('leans clearly towards the night in 2025', () => {
     const { hourly, nightRatio } = createDemoAnalysis().years[2025]
     expect(nightRatio).toBeGreaterThan(0.6)

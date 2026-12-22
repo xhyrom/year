@@ -21,9 +21,12 @@ function nameSize(label: string): string | undefined {
   return label.length > 8 ? 'name-m' : undefined
 }
 
+/** A word's length in average letters: capitals are wider, and M and W wider still. */
+const wordWidth = (word: string) => Array.from(word).reduce((width, letter) => width + (/[MWmw]/.test(letter) ? 1.8 : /\p{Lu}/u.test(letter) ? 1.35 : 1), 0)
+
 /** For the CSS that shrinks a name until its longest unbreakable word fits on one line. */
 function wordFit(label: string): CSSProperties {
-  return { '--longest-word': Math.max(1, ...label.split(/[\s-]+/).map((word) => word.length)) } as CSSProperties
+  return { '--longest-word': Math.max(1, ...label.split(/[\s-]+/).map(wordWidth)) } as CSSProperties
 }
 
 interface Props { stats: PeriodStats; archetype: ArchetypeResult; options: CardOptions }

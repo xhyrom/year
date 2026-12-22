@@ -337,3 +337,19 @@ test('single-word names of up to 16 characters are never split', async ({ page }
     if (template === 'crew') await card.screenshot({ path: `artifacts/card-crew-word-${format.split(' ')[0].toLowerCase()}.png`, animations: 'disabled' })
   })
 })
+
+test('a sidekick name of wide letters stays on one line on the Crew card', async ({ page }) => {
+  const wide = 'W'.repeat(18)
+  const names: Names = { profile: 'Alex', server: 'Night FM', unbroken: 'Side Quest', sidekick: wide, crew: 'Weekend Crew' }
+  await forEachNamedCard(page, names, async (card, template, format) => {
+    if (template !== 'crew') return
+    const heading = card.locator('h1')
+    await expect(heading).toHaveText(wide)
+    const lines = await heading.evaluate((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      return new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size
+    })
+    expect.soft(lines, format).toBe(1)
+  })
+})
