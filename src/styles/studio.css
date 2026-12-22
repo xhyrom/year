@@ -2,6 +2,7 @@
 .studio-header { min-height: 72px; padding: .9rem clamp(1rem, 3vw, 3rem); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .studio-header > div:first-child { display: flex; align-items: center; gap: 1.5rem; }
 .studio-header p { margin: 0; font-size: .75rem; color: var(--muted); }
+.studio-header .studio-back { display: flex; gap: 1.2rem; align-items: center; }
 .studio-ready { display: flex; align-items: center; gap: .5rem; font-size: .72rem; color: var(--muted); }
 .studio-ready i { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 5px rgba(143,214,186,.25); }
 .studio-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, .65fr); min-height: calc(100svh - 73px); }

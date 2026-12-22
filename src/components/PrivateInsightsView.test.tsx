@@ -70,6 +70,23 @@ describe('PrivateInsightsView', () => {
     expect(traits.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Puzzle', 'Racing', 'en-GB'])
   })
 
+  it('prints timetable-style tables, numbered sections and trait chips', () => {
+    renderView()
+    for (const table of screen.getAllByRole('table')) expect(table).toHaveClass('tt')
+    expect(screen.getAllByRole('table')).toHaveLength(2)
+    expect([...document.querySelectorAll('.section-head-chip')].map((chip) => chip.textContent)).toEqual(['01', '02', '03', '04', '05'])
+    const games = screen.getByRole('list', { name: 'Game genres' })
+    expect(games).toHaveClass('trait-chips')
+    expect(within(games).getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('numbers only the sections it shows', () => {
+    renderView({ ...insights, years: {}, allTime: { spend: [], counters: null } })
+    expect([...document.querySelectorAll('.section-head')].map((head) => head.textContent)).toEqual([
+      expect.stringMatching(/^01Age signals/), expect.stringMatching(/^02Account/), expect.stringMatching(/^03Ad traits/),
+    ])
+  })
+
   it('labels fictional account values only for the demo', () => {
     const { rerender, onBack, onOpenStudio } = renderView(insights, 2025, 'demo')
     const notice = 'This is a demo. These account values are fictional.'

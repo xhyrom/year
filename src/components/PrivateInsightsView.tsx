@@ -1,5 +1,8 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import type { MoneyTotal, PrivateCounters, PrivateInsights } from '../domain/rewind'
+import { FactList } from './report/sections/FactList'
+import { Keycap } from './retro/Keycap'
+import { SectionHead } from './retro/SectionHead'
 
 interface Props { insights: PrivateInsights; year: number; source: 'demo' | 'package'; onBack: () => void; onOpenStudio: () => void }
 
@@ -31,7 +34,7 @@ function money(total: MoneyTotal | undefined): string {
 }
 
 function MoneyAmount({ total }: { total: MoneyTotal | undefined }) {
-  return <>{money(total)}{total && <small> · {number.format(total.count)} {total.count === 1 ? 'payment' : 'payments'}</small>}</>
+  return <>{money(total)}{total && <small>{number.format(total.count)} {total.count === 1 ? 'payment' : 'payments'}</small>}</>
 }
 
 const count = (value: number | null | undefined) => (value === null || value === undefined ? 'unknown' : number.format(value))
@@ -44,103 +47,109 @@ export function PrivateInsightsView({ insights, year, source, onBack, onOpenStud
   const yearCounters = yearData?.counters ?? null
   const allCounters = insights.allTime.counters
   const age = insights.ageSignals
-  const ageEntries = age ? ageRows.filter((row) => age[row.key]) : []
+  const ageFacts = ageRows.flatMap(({ key, label, note }) => age?.[key] ? [{ label, value: age[key], note }] : [])
   const account = insights.account
-  const traits = insights.adTraits
+  const traits = insights.adTraits ?? []
 
-  const hasSpend = currencies.length > 0
-  const hasCounters = yearCounters !== null || allCounters !== null
-  const hasAge = ageEntries.length > 0
-  const hasTraits = traits !== null && traits.length > 0
-  const nothing = !hasSpend && !hasCounters && !hasAge && !account && !hasTraits
+  const visible = [
+    currencies.length > 0 && 'spend',
+    (yearCounters !== null || allCounters !== null) && 'counters',
+    ageFacts.length > 0 && 'age',
+    account !== null && 'account',
+    traits.length > 0 && 'traits',
+  ].filter((id) => id !== false)
+  const index = (id: string) => String(visible.indexOf(id) + 1).padStart(2, '0')
+  const shows = (id: string) => visible.includes(id)
 
   return (
     <div className="private-view">
       <section className="private-intro">
         <div className="private-nav">
           <button className="text-button" type="button" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" />Back to recap</button>
-          <button className="text-button" type="button" onClick={onOpenStudio}>Open Card Studio<ArrowRight size={17} aria-hidden="true" /></button>
+          <Keycap onClick={onOpenStudio}>Open Card Studio</Keycap>
         </div>
         <h1>What Discord knows</h1>
         <p className="private-promise">This section stays on your screen. It is never added to cards or downloads.</p>
         {source === 'demo' && <p className="private-demo">This is a demo. These account values are fictional.</p>}
-        {nothing && <p className="private-empty">This package holds no extra account data for this year.</p>}
+        {visible.length === 0 && <p className="report-quiet">This package holds no extra account data for this year.</p>}
       </section>
 
-      {hasSpend && (
-        <section className="private-block" aria-labelledby="private-spend">
-          <h2 id="private-spend">Spend</h2>
-          <table className="private-table">
-            <thead><tr><th scope="col">Currency</th><th scope="col">{year}</th><th scope="col">All time</th></tr></thead>
-            <tbody>
-              {currencies.map((currency) => (
-                <tr key={currency}>
-                  <th scope="row">{currency}</th>
-                  <td data-column="year"><MoneyAmount total={yearSpend.find((total) => total.currency === currency)} /></td>
-                  <td data-column="all-time"><MoneyAmount total={allSpend.find((total) => total.currency === currency)} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+      {(shows('spend') || shows('counters')) && (
+        <div className="private-column">
+          {shows('spend') && (
+            <section aria-label="Spend">
+              <SectionHead index={index('spend')} title="Spend" note="completed payments" />
+              <table className="tt">
+                <thead><tr><th scope="col">Currency</th><th scope="col">{year}</th><th scope="col">All time</th></tr></thead>
+                <tbody>
+                  {currencies.map((currency) => (
+                    <tr key={currency}>
+                      <th scope="row">{currency}</th>
+                      <td data-column="year"><MoneyAmount total={yearSpend.find((total) => total.currency === currency)} /></td>
+                      <td data-column="all-time"><MoneyAmount total={allSpend.find((total) => total.currency === currency)} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          {shows('counters') && (
+            <section aria-label="Activity counters">
+              <SectionHead index={index('counters')} title="Activity counters" note="from the activity log" />
+              <table className="tt">
+                <thead><tr><th scope="col">Counter</th><th scope="col">{year}</th><th scope="col">All time</th></tr></thead>
+                <tbody>
+                  {counterRows.map(({ key, label }) => (
+                    <tr key={key}>
+                      <th scope="row">{label}</th>
+                      <td data-column="year">{count(yearCounters?.[key])}</td>
+                      <td data-column="all-time">{count(allCounters?.[key])}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+        </div>
       )}
 
-      {hasCounters && (
-        <section className="private-block" aria-labelledby="private-counters">
-          <h2 id="private-counters">Activity counters</h2>
-          <table className="private-table">
-            <thead><tr><th scope="col">Counter</th><th scope="col">{year}</th><th scope="col">All time</th></tr></thead>
-            <tbody>
-              {counterRows.map(({ key, label }) => (
-                <tr key={key}>
-                  <th scope="row">{label}</th>
-                  <td data-column="year">{count(yearCounters?.[key])}</td>
-                  <td data-column="all-time">{count(allCounters?.[key])}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+      {(shows('age') || shows('account')) && (
+        <div className="private-column">
+          {shows('age') && (
+            <section aria-label="Age signals">
+              <SectionHead index={index('age')} title="Age signals" note="estimates, not your birthday" />
+              <div className="report-panel"><FactList facts={ageFacts} /></div>
+            </section>
+          )}
+
+          {account && (
+            <section aria-label="Account">
+              <SectionHead index={index('account')} title="Account" />
+              <div className="report-panel">
+                <FactList facts={[{ label: 'Friends', value: number.format(account.friends) }, { label: 'Blocked', value: number.format(account.blocked) }]} />
+                {account.connections.length > 0 && (
+                  <ul className="trait-chips private-connections" aria-label="Connected accounts">
+                    {account.connections.map((connection) => <li key={connection.type}><span>{connection.type}</span> <strong>{number.format(connection.count)}</strong></li>)}
+                  </ul>
+                )}
+              </div>
+            </section>
+          )}
+        </div>
       )}
 
-      {hasAge && age && (
-        <section className="private-block" aria-labelledby="private-age">
-          <h2 id="private-age">Age signals</h2>
-          <dl className="private-age">
-            {ageEntries.map((row) => (
-              <div key={row.key}>
-                <dt>{row.label}</dt>
-                <dd><strong>{age[row.key]}</strong><span>{row.note}</span></dd>
+      {shows('traits') && (
+        <section className="private-traits" aria-label="Ad traits">
+          <SectionHead index={index('traits')} title="Ad traits" note="labels used to pick ads" />
+          <div className="trait-groups">
+            {traits.map((trait) => (
+              <div className="report-panel" key={trait.label}>
+                <h3>{trait.label}</h3>
+                <ul className="trait-chips" aria-label={trait.label}>{trait.values.map((value) => <li key={value}>{value}</li>)}</ul>
               </div>
             ))}
-          </dl>
-        </section>
-      )}
-
-      {account && (
-        <section className="private-block" aria-labelledby="private-account">
-          <h2 id="private-account">Account</h2>
-          <dl className="private-account">
-            <div><dt>Friends</dt><dd>{number.format(account.friends)}</dd></div>
-            <div><dt>Blocked</dt><dd>{number.format(account.blocked)}</dd></div>
-          </dl>
-          {account.connections.length > 0 && (
-            <ul className="private-connections" aria-label="Connected accounts">
-              {account.connections.map((connection) => <li key={connection.type}><span>{connection.type}</span><strong>{number.format(connection.count)}</strong></li>)}
-            </ul>
-          )}
-        </section>
-      )}
-
-      {hasTraits && traits && (
-        <section className="private-block" aria-labelledby="private-traits">
-          <h2 id="private-traits">Ad traits</h2>
-          {traits.map((trait) => (
-            <div className="private-trait" key={trait.label}>
-              <h3>{trait.label}</h3>
-              <ul className="private-chips">{trait.values.map((value) => <li key={value}>{value}</li>)}</ul>
-            </div>
-          ))}
+          </div>
         </section>
       )}
     </div>

@@ -1,10 +1,9 @@
 /* The bar heights also set the scrollspy strip in ReportPage.tsx. */
-.rewind-app { --masthead-height: 60px; --tabs-height: 44px; background: var(--paper); }
+:root { --masthead-height: 60px; --tabs-height: 44px; }
+.rewind-app { background: var(--paper); }
 
 .masthead { position: sticky; z-index: 3; top: 0; height: var(--masthead-height); padding: 0 clamp(1rem, 3vw, 2.5rem); display: flex; align-items: center; gap: .75rem 1.25rem; border-bottom: 3px solid var(--ink); background: var(--paper); }
-.masthead .wordmark { margin-right: auto; font-family: var(--font); font-size: 1.7rem; font-weight: 800; font-stretch: 70%; letter-spacing: -.01em; }
-.masthead .wordmark span { color: inherit; }
-.masthead .wordmark i { margin: 0 .04em; color: var(--red); font-weight: 800; }
+.masthead .wordmark { margin-right: auto; }
 .masthead .period-picker select { min-height: 36px; padding: .3rem .6rem; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--sheet); font-variant-numeric: tabular-nums; }
 .masthead .keycap { min-height: 36px; padding: .3rem .75rem; }
 

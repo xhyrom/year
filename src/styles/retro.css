@@ -39,3 +39,12 @@
 .ranked-table td { position: relative; isolation: isolate; }
 .ranked-bar { position: absolute; z-index: -1; right: 0; bottom: 3px; height: 4px; background: var(--ink); }
 .ranked-toggle { width: 100%; padding: .45rem .6rem; border: 0; background: transparent; text-align: left; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Timetable: a label column and two columns of figures. */
+.tt { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--hair); font-variant-numeric: tabular-nums; }
+.tt th, .tt td { padding: .4rem .6rem; border-bottom: 1px solid var(--hair); text-align: right; vertical-align: baseline; }
+.tt th:first-child { text-align: left; font-weight: 500; }
+.tt thead th { color: var(--muted); font-size: .8rem; font-weight: 500; border-bottom-color: var(--ink); }
+.tt td { font-weight: 750; font-stretch: 85%; }
+.tt td small { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; font-stretch: 100%; }
+.tt tbody tr:hover { background: var(--tint); }
