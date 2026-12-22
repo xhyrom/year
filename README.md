@@ -4,18 +4,23 @@ A private, visual year-in-review built from an official Discord Data Package. It
 
 ## Features
 
-- Cinematic recap scenes with a compact, no-scroll desktop layout; People, On air, Habits, Moments and Screen time appear when the export has the data for them
+- One continuous report in up to twelve numbered sections, with sticky tabs that follow your position; People, On air, Habits, Moments and Screen time appear when the export has the data for them
+- Charts and ranked tables: messages by month, a 24-hour curve, weekdays and a calendar of every day of the year, all readable by mouse, touch, keyboard and screen reader
 - Message statistics for every year available in the export
 - Top conversations, servers, emoji, daily/monthly rhythms and activity streaks
 - Deterministic archetype, level, rarity and achievements
 - Original customizable SVG mascot
-- Six card designs in Card Studio, including **On air** (voice) and **Crew**
+- Six print-style card designs in Card Studio, on paper, ink, red or amber stock, including **On air** (voice) and **Crew**
 - **9:16 (1080×1920), 4:5 (1080×1350) and 1:1 (1080×1080)** PNG downloads
 - Card ZIP bundle download
-- Anonymous labels by default, with optional server-name visibility
+- Anonymous labels by default, with an option to show real names
 - A private **What Discord knows** screen that stays out of cards and downloads
 - Complete fictional demo with no import required
 - Keyboard navigation, reduced motion and mobile layouts
+
+## Look
+
+Rewind looks like a printed timetable: off-white paper, black ink, hairline rules and one signal red, set in condensed Archivo with aligned figures. Small print-shop touches (a hand-drawn loop, stamps, keycap buttons, registration marks on the cards) keep it playful. Colours are defined in `src/styles/tokens.css`. The font is bundled, and the charts are plain inline SVG.
 
 ## Run locally
 
@@ -63,7 +68,7 @@ The parser supports:
 
 Large packages are processed incrementally in a dedicated Web Worker instead of retaining the entire message corpus.
 
-Activity-based stats are **never estimated**. If the export lacks the data, the value is shown as unknown (not zero), and scenes or cards that depend on it are hidden.
+Activity-based stats are **never estimated**. If the export lacks the data, the value is shown as unknown (not zero), and sections or cards that depend on it are hidden.
 
 ## What the metrics mean
 
@@ -100,10 +105,11 @@ The browser suite verifies:
 
 - Real and broken ZIP imports through the Web Worker
 - The complete demo journey after going offline
-- Every recap scene's desktop document height
+- Report tabs that lead to every section, on desktop and on a phone, without sideways scrolling
+- Instant jumps under reduced motion and a visible focus marker for keyboard users
 - All three downloaded PNG dimensions and signatures
-- The card ZIP and compact Field Report overflow
-- Name visibility, keyboard navigation, reduced motion and mobile overflow
+- The card ZIP, and every card and format with very long names: no overflow, overlaps or split short names
+- Name visibility and the private screen
 
 Visual-review screenshots are written to the ignored `artifacts/` directory.
 
@@ -111,7 +117,7 @@ Visual-review screenshots are written to the ignored `artifacts/` directory.
 
 - `src/domain/` — pure aggregation, archetypes, demo and mascot
 - `src/import/` + `src/workers/` — local Discord ZIP processing
-- `src/components/` — recap, editor and Card Studio
+- `src/components/` — landing, report, private screen, mascot editor and Card Studio
 - `src/export/` — dimensions, privacy, PNG and ZIP
 - `e2e/` — real browser verification
 
