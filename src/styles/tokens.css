@@ -6,6 +6,11 @@
   --tint: #f1eee6;
   --red: #c8102e;
   --red-soft: #fbe7ea;
+  /* year heatmap, quietest to busiest; empty days use --tint */
+  --heat-1: #f5bfc6;
+  --heat-2: #e8808e;
+  --heat-3: #d8485c;
+  --heat-4: var(--red);
   --amber: #a85a00;
   --amber-soft: #fbefdc;
   --green: #1f6a3b;

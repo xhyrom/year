@@ -1,4 +1,5 @@
-import { ChartFrame, messagesText, peakIndex, peakSummary } from './chartUtils'
+import { ChartFrame } from './ChartFrame'
+import { messagesText, peakIndex, peakSummary } from './chartUtils'
 
 const hours = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, '0')}:00`)
 const ticks = [0, 6, 12, 18, 23]

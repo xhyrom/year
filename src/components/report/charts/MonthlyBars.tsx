@@ -1,4 +1,5 @@
-import { barLength, ChartFrame, messagesText, peakIndex, peakSummary } from './chartUtils'
+import { ChartFrame } from './ChartFrame'
+import { barLength, messagesText, peakIndex, peakSummary } from './chartUtils'
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const slot = 40

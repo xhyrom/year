@@ -19,7 +19,9 @@ export function RhythmSection({ section, stats }: SectionProps) {
         </div>
         <div className="chart-panel rhythm-year">
           <h3>Every day of {stats.year}</h3>
-          <YearHeatmap year={stats.year} daily={stats.daily} />
+          <div className="heatmap-scroll">
+            <YearHeatmap year={stats.year} daily={stats.daily} />
+          </div>
         </div>
       </div>
     </>

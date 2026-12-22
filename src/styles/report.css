@@ -57,6 +57,9 @@
 .chart-day:hover { stroke: var(--ink); stroke-width: 1.5; }
 .chart-day:focus-visible { outline: none; stroke: var(--ink); stroke-width: 2.5; }
 .chart-tip { position: absolute; z-index: 1; width: max-content; max-width: 100%; padding: .2rem .45rem; background: var(--ink); color: var(--sheet); font-size: .8rem; pointer-events: none; }
+/* The year stays readable on phones: it scrolls in its panel. The top padding is room for the tooltip. */
+.heatmap-scroll { overflow-x: auto; margin-top: -.75rem; padding: 1.75rem 2px 2px; }
+.chart-heatmap { min-width: 720px; }
 /* The drawings shrink with their viewBox, so phones need bigger lettering to stay legible. */
 @media (max-width: 600px) {
   .chart-months text, .chart-hours text { font-size: 17px; }

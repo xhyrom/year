@@ -1,11 +1,11 @@
-import { barLength, ChartFrame, messagesText, peakIndex, peakSummary } from './chartUtils'
+import { ChartFrame } from './ChartFrame'
+import { barLength, messagesText, peakIndex, peakSummary, number } from './chartUtils'
 
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const row = 30
 const barStart = 44
 const barFull = 236
 const width = 360
-const number = new Intl.NumberFormat('en-GB')
 
 export function WeekdayGrid({ values }: { values: number[] }) {
   const peak = peakIndex(values)
