@@ -55,6 +55,12 @@ describe('RankedTable', () => {
     expect(screen.getAllByRole('row')).toHaveLength(9)
   })
 
+  it('shows a quiet note under a label only when given', () => {
+    render(<RankedTable caption="Top" columns={['Name', 'Count']} rows={[{ label: 'a', value: '1', note: 'Night FM' }, { label: 'b', value: '2' }]} />)
+    expect(screen.getByRole('rowheader', { name: /^a/ })).toHaveTextContent('Night FM')
+    expect(document.querySelectorAll('tbody small')).toHaveLength(1)
+  })
+
   it('draws a clamped share bar only when a share is given', () => {
     const { container } = render(<RankedTable caption="Top" columns={['Name', 'Count']} rows={[
       { label: 'a', value: '1', share: 0.5 }, { label: 'b', value: '2', share: 3 }, { label: 'c', value: '3' },

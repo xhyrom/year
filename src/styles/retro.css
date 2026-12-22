@@ -12,8 +12,8 @@
 .section-head h2 { margin: 0; font-family: var(--font); font-size: 1.6rem; font-weight: 800; font-stretch: 72%; line-height: 1.05; overflow-wrap: anywhere; }
 .section-head p { margin: 0 0 0 auto; color: var(--muted); font-size: .8rem; }
 
-.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 1px; margin: 0; background: var(--hair); border: 1px solid var(--hair); }
-.kpi-row > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; min-width: 0; padding: .75rem .85rem; background: var(--sheet); }
+.kpi-row { display: flex; flex-wrap: wrap; gap: 1px; margin: 0; background: var(--hair); border: 1px solid var(--hair); }
+.kpi-row > div { flex: 1 1 150px; display: flex; flex-direction: column-reverse; justify-content: flex-end; min-width: 0; padding: .75rem .85rem; background: var(--sheet); }
 .kpi-row dt { color: var(--muted); font-size: .8rem; }
 .kpi-row dd { margin: 0; font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; font-stretch: 68%; line-height: .95; overflow-wrap: anywhere; }
 .kpi-row .kpi-accent { color: var(--red); }
@@ -34,6 +34,7 @@
 .ranked-table th:last-child, .ranked-table td { width: 35%; text-align: right; }
 .ranked-table thead th { color: var(--muted); font-size: .8rem; font-weight: 500; border-bottom-color: var(--ink); }
 .ranked-table tbody th { font-weight: 500; }
+.ranked-table small { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; }
 .ranked-table tbody tr:hover { background: var(--tint); }
 .ranked-table td { position: relative; isolation: isolate; }
 .ranked-bar { position: absolute; z-index: -1; right: 0; bottom: 3px; height: 4px; background: var(--ink); }

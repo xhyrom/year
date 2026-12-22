@@ -8,16 +8,16 @@ export function RhythmSection({ section, stats }: SectionProps) {
   return (
     <>
       <SectionHead index={section.index} title={section.title} note={section.note} />
-      <div className="rhythm-grid">
-        <div className="chart-panel">
+      <div className="report-grid">
+        <div className="report-panel">
           <h3>Around the clock</h3>
           <HourWave values={stats.hourly} />
         </div>
-        <div className="chart-panel">
+        <div className="report-panel">
           <h3>Days of the week</h3>
           <WeekdayGrid values={stats.weekdays} />
         </div>
-        <div className="chart-panel rhythm-year">
+        <div className="report-panel rhythm-year">
           <h3>Every day of {stats.year}</h3>
           <div className="heatmap-scroll">
             <YearHeatmap year={stats.year} daily={stats.daily} />

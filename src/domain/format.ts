@@ -23,3 +23,18 @@ export function formatDuration(minutes: number): string {
   const hours = minutes / 60
   return `${(hours < 9.95 ? tenthsFormat : wholeFormat).format(hours)} h`
 }
+
+/** A count with its noun: "1 day", "1,204 days". */
+export function formatCount(count: number, one: string, many = `${one}s`): string {
+  return `${wholeFormat.format(count)} ${count === 1 ? one : many}`
+}
+
+/** A 0–1 share as a whole percentage; a share too small to round up is "<1%", not "0%". */
+export function formatPercent(share: number): string {
+  const percent = Math.round(share * 100)
+  return share > 0 && percent === 0 ? '<1%' : `${percent}%`
+}
+
+export function formatHour(hour: number): string {
+  return `${String(hour).padStart(2, '0')}:00`
+}
