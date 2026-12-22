@@ -48,9 +48,18 @@ describe.each(palettes)('Mascot in the %s palette', (palette) => {
   })
 })
 
-it('draws green eye glints and mouth details in a colour other than the body', () => {
-  const find = draw({ palette: 'green', eyes: 'bright', mouth: 'open' })
+it('draws green eye glints and the tongue dark on the light eyes and mouth', () => {
+  for (const eyes of ['bright', 'wink'] as const) {
+    const find = draw({ palette: 'green', eyes, mouth: 'open' })
+    expect(new Set(paints(find('.mascot-eyes circle[r="5"]')))).toEqual(new Set([OFF_BODY]))
+    expect(paints(find('.mascot-mouth path'))).toEqual([OFF_BODY])
+    expect(find('.mascot-eyes circle[r="17"]')[0]).toHaveAttribute('fill', MASCOT_PALETTES.green.ink)
+    expect(find('.mascot-mouth ellipse')[0]).toHaveAttribute('fill', MASCOT_PALETTES.green.ink)
+  }
+})
+
+it.each(palettes.filter((palette) => palette !== 'green'))('keeps the %s accent for glints and the tongue', (palette) => {
+  const find = draw({ palette, eyes: 'bright', mouth: 'open' })
   const details = [...find('.mascot-eyes circle[r="5"]'), ...find('.mascot-mouth path')]
-  expect(details).toHaveLength(3)
-  expect(paints(details)).toEqual(['#fbfbf7', '#fbfbf7', '#fbfbf7'])
+  expect(new Set(paints(details))).toEqual(new Set([MASCOT_PALETTES[palette].accent]))
 })

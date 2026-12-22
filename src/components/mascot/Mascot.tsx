@@ -14,6 +14,8 @@ function Star({ x, y, color }: { x: number; y: number; color: string }) {
 
 export function Mascot({ config, decorative = false, className = '' }: Props) {
   const palette = MASCOT_PALETTES[config.palette]
+  // Glints and tongue lie on ink-filled shapes; where the accent equals the ink they would vanish.
+  const detail = palette.accent === palette.ink ? OFF_BODY : palette.accent
   return (
     <svg
       className={`mascot ${className}`}
@@ -48,15 +50,15 @@ export function Mascot({ config, decorative = false, className = '' }: Props) {
       </g>
       {config.accessory === 'cap' && <path className="mascot-cap" d="M109 139C135 73 231 65 280 119L302 137L222 135L209 118L187 136Z" fill={palette.accent} stroke={OFF_BODY} strokeWidth="7" strokeLinejoin="round" />}
       <g className="mascot-eyes">
-        {config.eyes === 'bright' && <><circle cx="146" cy="205" r="17" fill={palette.ink} /><circle cx="250" cy="205" r="17" fill={palette.ink} /><circle cx="152" cy="198" r="5" fill={palette.accent} /><circle cx="256" cy="198" r="5" fill={palette.accent} /></>}
+        {config.eyes === 'bright' && <><circle cx="146" cy="205" r="17" fill={palette.ink} /><circle cx="250" cy="205" r="17" fill={palette.ink} /><circle cx="152" cy="198" r="5" fill={detail} /><circle cx="256" cy="198" r="5" fill={detail} /></>}
         {config.eyes === 'sleepy' && <><path d="M121 205Q145 224 170 204M225 204Q249 224 274 203" fill="none" stroke={palette.ink} strokeWidth="9" strokeLinecap="round" /><path d="M132 185L125 176M265 184L273 175" stroke={palette.ink} strokeWidth="5" strokeLinecap="round" /></>}
         {config.eyes === 'star' && <><Star x={145} y={202} color={palette.ink} /><Star x={252} y={202} color={palette.ink} /></>}
-        {config.eyes === 'wink' && <><circle cx="144" cy="203" r="17" fill={palette.ink} /><circle cx="150" cy="196" r="5" fill={palette.accent} /><path d="M225 205Q248 222 274 199" fill="none" stroke={palette.ink} strokeWidth="9" strokeLinecap="round" /></>}
+        {config.eyes === 'wink' && <><circle cx="144" cy="203" r="17" fill={palette.ink} /><circle cx="150" cy="196" r="5" fill={detail} /><path d="M225 205Q248 222 274 199" fill="none" stroke={palette.ink} strokeWidth="9" strokeLinecap="round" /></>}
       </g>
       <g className="mascot-mouth" stroke={palette.ink} strokeWidth="8" strokeLinecap="round">
         {config.mouth === 'smile' && <path d="M159 255Q198 285 238 252" fill="none" />}
         {config.mouth === 'flat' && <path d="M165 264H233" />}
-        {config.mouth === 'open' && <><ellipse cx="198" cy="261" rx="31" ry="25" fill={palette.ink} /><path d="M180 272Q198 259 216 273" stroke={palette.accent} strokeWidth="7" /></>}
+        {config.mouth === 'open' && <><ellipse cx="198" cy="261" rx="31" ry="25" fill={palette.ink} /><path d="M180 272Q198 259 216 273" stroke={detail} strokeWidth="7" /></>}
         {config.mouth === 'smirk' && <path d="M163 262Q199 273 235 247" fill="none" />}
       </g>
       <path d="M108 245L88 251M292 247L312 253" stroke={palette.ink} strokeWidth="7" strokeLinecap="round" opacity=".55" />
