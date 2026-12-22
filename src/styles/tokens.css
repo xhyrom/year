@@ -1,15 +1,26 @@
 :root {
-  --ink: #14213d;
+  --ink: #141414;
+  --ink-2: #4a4a46;
+  --sheet: #fff;
+  --hair: #dcd7cc;
+  --tint: #f1eee6;
+  --red: #c8102e;
+  --red-soft: #fbe7ea;
+  --amber: #a85a00;
+  --amber-soft: #fbefdc;
+  --green: #1f6a3b;
+  --green-soft: #e4f1e8;
   --cobalt: #4646d8;
   --cobalt-dark: #3535b7;
   --ice: #e4edf2;
-  --paper: #f4f8f9;
+  --paper: #fbfbf7;
   --butter: #f2d76e;
   --coral: #ff826e;
   --mint: #8fd6ba;
   --line: rgba(20, 33, 61, 0.18);
-  --muted: #526176;
+  --muted: #6f6c66;
   --display: 'Bricolage Grotesque Variable', 'Arial Black', sans-serif;
-  --body: 'DM Sans Variable', Arial, sans-serif;
+  --font: 'Archivo Variable', Arial, sans-serif;
+  --body: var(--font);
   --radius: 24px;
 }
