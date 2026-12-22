@@ -5,12 +5,13 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createDemoAnalysis } from '../../domain/demo'
 import { deriveArchetype } from '../../domain/archetypes'
 import { defaultMascotFor } from '../../domain/mascot'
+import { aggregateMessages } from '../../domain/statistics'
 import type { CardFormat, CardTemplateId, PeriodStats } from '../../domain/rewind'
 import { availableTemplates } from '../../export/cardOptions'
 import type { StudioPalette } from '../../export/cardOptions'
 import { downloadBlob, exportCardPng } from '../../export/png'
 import { exportCardsZip } from '../../export/zip'
-import { distinctiveNames, distinctivePeople, emptyActivity, fixtureActivity, noPeople } from '../../test/recapFixtures'
+import { distinctiveNames, distinctivePeople, emptyActivity, fixtureActivity, longNames, noPeople } from '../../test/recapFixtures'
 import { CardArtwork } from './cards'
 import { CardStudio } from './CardStudio'
 
@@ -28,8 +29,21 @@ const renderStudio = () => render(<CardStudio stats={stats} archetype={archetype
 const named: PeriodStats = { ...stats, activity: fixtureActivity, people: distinctivePeople }
 const namedArchetype = deriveArchetype(named)
 const formats: CardFormat[] = ['story', 'portrait', 'square']
-const renderCard = (cardStats: PeriodStats, template: CardTemplateId, format: CardFormat = 'story', showNames = false, palette: StudioPalette = 'cobalt') =>
+const renderCard = (cardStats: PeriodStats, template: CardTemplateId, format: CardFormat = 'story', showNames = false, palette: StudioPalette = 'paper') =>
   within(render(<CardArtwork stats={cardStats} archetype={deriveArchetype(cardStats)} options={{ template, format, palette, showNames, avatar: mascot }} />).container).getByTestId('card-artwork')
+
+/** Every place a name can appear on a card, filled with a 40+ character one. */
+const longNamed: PeriodStats = {
+  ...stats,
+  profile: { ...stats.profile, displayName: longNames.profile },
+  topServers: Array.from({ length: 5 }, (_, index) => ({ id: `s${index}`, label: `${index % 2 ? longNames.unbroken : longNames.server} ${index}`, count: 900 - index * 100 })),
+  activity: { ...fixtureActivity, voice: { ...fixtureActivity.voice!, topPlaces: [longNames.server, longNames.unbroken, longNames.crew].map((label, index) => ({ id: `v${index}`, label, count: 900 - index * 100 })) } },
+  people: {
+    ...distinctivePeople,
+    sidekick: { ...distinctivePeople.sidekick!, label: longNames.sidekick, groupVoiceMinutes: 45 },
+    crews: [{ ...distinctivePeople.crews[0], label: longNames.crew, topMention: longNames.member, members: Array.from({ length: 9 }, (_, index) => `${longNames.member} ${index}`) }],
+  },
+}
 
 const privateSentinels = ['AGE_GROUP_PRIVATE_FIXTURE', 'INFERRED_PRIVATE_FIXTURE', '31,337.77 PRIVATE_SPEND', 'Private ad trait', 'ACCOUNT_COUNT_5150']
 function periodStatsWithPrivateSentinels(): PeriodStats {
@@ -155,6 +169,79 @@ describe('CardStudio', () => {
     expect(exportCardsZip).toHaveBeenCalledOnce()
     expect(vi.mocked(exportCardsZip).mock.calls[0][0].map((record) => record.name)).toEqual(['portrait', 'frequency', 'orbit', 'report', 'crew'].map((template) => `rewind-2025-${template}-story.png`))
     await waitFor(() => expect(downloadBlob).toHaveBeenCalledWith(expect.any(Blob), 'rewind-2025-story-cards.zip'))
+  })
+
+  it('offers the four print stocks and starts on paper', async () => {
+    const user = userEvent.setup()
+    renderStudio()
+    const group = screen.getByRole('group', { name: 'Palette' })
+    expect(within(group).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Theme paper', 'Theme ink', 'Theme red', 'Theme amber'])
+    expect(within(group).getByRole('button', { name: 'Theme paper' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(within(group).getByRole('button', { name: 'Theme red' }))
+    expect(within(group).getByRole('button', { name: 'Theme red' })).toHaveAttribute('aria-pressed', 'true')
+    for (const card of screen.getAllByTestId('card-artwork')) expect(card.style.getPropertyValue('--card-bg')).toBe('#c8102e')
+  })
+
+  it('downloads from keycap buttons', () => {
+    renderStudio()
+    expect(screen.getByRole('button', { name: 'Download PNG' })).toHaveClass('keycap', 'keycap-primary')
+    expect(screen.getByRole('button', { name: /Download all 5 cards/ })).toHaveClass('keycap')
+    expect(screen.getByRole('button', { name: 'Back to Rewind' })).toHaveClass('keycap')
+  })
+
+  it('prints every card in an ink frame with four registration marks and the mascot on a stamp', () => {
+    for (const template of availableTemplates(named)) {
+      const card = renderCard(named, template)
+      expect(card.querySelectorAll('.card-mark'), template).toHaveLength(4)
+      expect(card.querySelectorAll('.card-stamp .mascot'), template).toHaveLength(1)
+    }
+  })
+
+  it('prints frequency as a timetable of all 24 hours', () => {
+    const cells = within(renderCard(named, 'frequency')).getAllByTestId('frequency-hour')
+    expect(cells).toHaveLength(24)
+    expect(cells[0].textContent).toBe(`00${new Intl.NumberFormat('en-GB').format(named.hourly[0])}`)
+    expect(cells[23].textContent).toBe(`23${new Intl.NumberFormat('en-GB').format(named.hourly[23])}`)
+  })
+
+  it('claims no peak hour or night share for a year without messages', () => {
+    const quiet = aggregateMessages([], new Map(), stats.profile, 2025)
+    const card = renderCard(quiet, 'frequency')
+    expect(card.textContent).not.toContain('Peak hour')
+    expect(card.textContent).not.toContain('%')
+    expect(card.textContent).toContain('No messages this year')
+  })
+
+  it('draws one route from the mascot to each top place, in rank order', () => {
+    const card = renderCard(longNamed, 'orbit', 'square', true)
+    expect(within(card).getAllByTestId('orbit-stop').map((stop) => stop.querySelector('strong')?.textContent)).toEqual(longNamed.topServers.map((server) => server.label))
+    const routes = card.querySelectorAll<SVGPathElement>('.orbit-routes path')
+    expect(routes).toHaveLength(5)
+    // inline, because the PNG renderer drops stylesheet rules on shapes inside an SVG
+    expect(routes[0].getAttribute('style')).toContain('var(--card-accent)')
+  })
+
+  it('ranks conversations on the Field Report when there are no servers', () => {
+    const card = renderCard({ ...named, topServers: [] }, 'report')
+    expect(card.querySelector('.report-places')?.textContent).toContain('Contact')
+    expect(renderCard({ ...named, topServers: [], topConversations: [] }, 'report').querySelector('.report-places')).toBeNull()
+  })
+
+  it('prints long names in full when names are on and none of them when names are off', () => {
+    const expected: Record<CardTemplateId, string[]> = {
+      portrait: [longNames.profile, longNames.server],
+      frequency: [longNames.server],
+      orbit: [longNames.server, longNames.unbroken],
+      report: [longNames.profile, longNames.server, longNames.unbroken],
+      'on-air': [longNames.server, longNames.unbroken, longNames.crew],
+      crew: [longNames.sidekick, longNames.crew, longNames.member],
+    }
+    for (const template of availableTemplates(longNamed)) for (const format of formats) {
+      const shown = renderCard(longNamed, template, format, true).textContent
+      for (const name of expected[template]) expect(shown, `${template} ${format} misses ${name}`).toContain(name)
+      const hidden = renderCard(longNamed, template, format, false).textContent
+      for (const name of Object.values(longNames)) expect(hidden, `${template} ${format} leaks ${name}`).not.toContain(name)
+    }
   })
 
   it('hides every real name on every available card and format when names are off', () => {

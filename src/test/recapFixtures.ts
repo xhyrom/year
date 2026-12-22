@@ -37,3 +37,13 @@ export const distinctivePeople: PeopleStats = {
 
 /** Every real name the distinctive fixtures carry (people, voice places, moment places, profile). */
 export const distinctiveNames = ['Zephyrine', 'Lantern Club', 'Quillon', 'Ottoline', 'Moth Parade', 'Bartholomew', 'Weekend Crew', '#lounge', 'Night Radio', '#night-radio', '#side-quests', 'Night FM', 'Side Quest', 'Alex', 'signal_seeker']
+
+/** Names of 40 characters and more: with spaces, and as one unbroken word. */
+export const longNames = {
+  profile: 'Maximiliana Featherstonehaugh-Cholmondeley III',
+  server: 'The Extraordinarily Long Winded Midnight Radio Society',
+  unbroken: 'super_extremely_long_unbroken_channel_name_without_breaks',
+  sidekick: 'Bartholomew Montgomery-Fitzwilliam of Wolverhampton',
+  crew: 'Wednesday Evening Board Games and Complaints Committee',
+  member: 'Wilhelmina Vandersloot-Abernathy the Second',
+}

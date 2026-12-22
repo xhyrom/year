@@ -175,3 +175,59 @@ test('real ZIP fixture parses through the worker and a broken ZIP returns an act
   await expect(page.locator('body')).not.toContainText('Private test content')
   await expect(page.getByRole('button', { name: /Scene \d+ of \d+: On air/ })).toBeVisible()
 })
+
+const longNames = {
+  profile: 'Maximiliana Featherstonehaugh-Cholmondeley III',
+  server: 'The Extraordinarily Long Winded Midnight Radio Society',
+  unbroken: 'super_extremely_long_unbroken_server_name_without_breaks',
+  sidekick: 'Bartholomew Montgomery-Fitzwilliam of Wolverhampton',
+  crew: 'Wednesday Evening Board Games and Complaints Committee',
+}
+
+async function longNameFixture(): Promise<Buffer> {
+  const writer = new ZipWriter(new BlobWriter('application/zip'))
+  const add = (path: string, value: unknown) => writer.add(path, new TextReader(typeof value === 'string' ? value : JSON.stringify(value)))
+  await add('Account/user.json', { id: 'me', username: 'tester', global_name: longNames.profile, relationships: [{ id: '900', type: 1, user: { id: '900', username: 'bart', global_name: longNames.sidekick } }] })
+  const channels: Array<[string, object]> = [
+    ...[longNames.server, longNames.unbroken, `${longNames.server} two`, `${longNames.unbroken}_two`, `${longNames.server} three`]
+      .map((name, index): [string, object] => [`10${index}`, { type: 0, name: 'general', guild: { id: `g${index}`, name } }]),
+    ['200', { type: 1, recipients: ['me', '900'] }],
+    ['300', { type: 3, name: longNames.crew, recipients: ['me', '900', '901', '902', '903', '904', '905', '906', '907', '908'] }],
+  ]
+  for (const [rank, [id, channel]] of channels.entries()) {
+    await add(`Messages/c${id}/channel.json`, { id, ...channel })
+    await add(`Messages/c${id}/messages.json`, Array.from({ length: 12 - rank }, (_, index) => ({ ID: `${id}${index}`, Timestamp: `2025-0${index % 9 + 1}-11T${10 + index}:00:00Z`, Contents: 'Hello <@900>', Attachments: '' })))
+  }
+  const calls = channels.filter(([id]) => id !== '200').flatMap(([id], index) => ['join', 'leave'].map((action, end) => JSON.stringify({
+    event_type: `${action}_voice_channel`, channel_id: id, ...(id === '300' ? {} : { guild_id: `g${index}` }), timestamp: `2025-03-0${index + 1}T1${end}:30:00.000Z`,
+  })))
+  await add('Activity/analytics/events-2025-00000-of-00001.json', calls.join('\n'))
+  return Buffer.from(await (await writer.close()).arrayBuffer())
+}
+
+test('names of 40 and more characters fit every card and format', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Discord Data Package').setInputFiles({ name: 'package.zip', mimeType: 'application/zip', buffer: await longNameFixture() })
+  await page.getByRole('button', { name: 'Open Card Studio' }).click()
+  await page.getByRole('checkbox', { name: /Show server names/ }).check()
+  const card = page.getByTestId('preview-card').getByTestId('card-artwork')
+  const visible: Record<string, string> = { portrait: longNames.profile, frequency: longNames.server, orbit: longNames.unbroken, report: longNames.profile, 'on-air': longNames.server, crew: longNames.crew }
+  for (const [label, template] of templates) {
+    await page.getByRole('button', { name: label }).click()
+    for (const format of ['Story 9:16', 'Post 4:5', 'Square 1:1']) {
+      await page.getByRole('button', { name: format }).click()
+      await expect(card).toContainText(visible[template])
+      const problems = await card.evaluate((element) => {
+        const found: string[] = []
+        if (element.scrollHeight > element.clientHeight) found.push(`content is ${element.scrollHeight}px tall in ${element.clientHeight}px`)
+        const frame = element.querySelector('.card-frame')!.getBoundingClientRect()
+        const outside = (box: DOMRect) => box.width > 0 && (box.left < frame.left || box.right > frame.right || box.bottom > frame.bottom)
+        for (const text of element.querySelectorAll('h1, strong, b, dt, dd, p, span')) if (outside(text.getBoundingClientRect())) found.push(`outside the frame: ${text.textContent}`)
+        const blocks = [...element.children].map((block) => block.getBoundingClientRect()).filter((box, index) => index > 0 && box.height > 0)
+        blocks.forEach((box, index) => { if (index > 0 && box.top < blocks[index - 1].bottom - 1) found.push(`block ${index} overlaps the one above`) })
+        return found
+      })
+      expect(problems, `${template} ${format}`).toEqual([])
+    }
+  }
+})

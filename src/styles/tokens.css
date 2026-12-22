@@ -24,8 +24,8 @@
   --mint: #8fd6ba;
   --line: rgba(20, 33, 61, 0.18);
   --muted: #6f6c66;
-  --display: 'Bricolage Grotesque Variable', 'Arial Black', sans-serif;
   --font: 'Archivo Variable', Arial, sans-serif;
+  --display: var(--font);
   --body: var(--font);
   --radius: 24px;
 }

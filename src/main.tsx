@@ -1,5 +1,3 @@
-import '@fontsource-variable/bricolage-grotesque'
-import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/archivo/wdth.css'
 import './styles/tokens.css'
 import './styles/global.css'

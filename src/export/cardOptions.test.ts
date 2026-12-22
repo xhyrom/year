@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createDemoAnalysis } from '../domain/demo'
 import type { PeriodStats } from '../domain/rewind'
 import { distinctiveNames, distinctivePeople, emptyActivity, fixtureActivity, noPeople } from '../test/recapFixtures'
-import { CARD_DIMENSIONS, availableTemplates, cardFileName, presentableStats } from './cardOptions'
+import { CARD_DIMENSIONS, CARD_PALETTES, availableTemplates, cardFileName, presentableStats } from './cardOptions'
 
 const base = createDemoAnalysis().years[2025]
 const named: PeriodStats = {
@@ -15,6 +15,15 @@ const named: PeriodStats = {
  describe('Card options and privacy', () => {
   it('uses exact social PNG dimensions', () => {
     expect(CARD_DIMENSIONS).toEqual({ story: { width: 1080, height: 1920 }, portrait: { width: 1080, height: 1350 }, square: { width: 1080, height: 1080 } })
+  })
+
+  it('prints on paper, ink, red or amber stock', () => {
+    expect(CARD_PALETTES).toEqual({
+      paper: { background: '#fbfbf7', foreground: '#141414', accent: '#c8102e', secondary: '#a85a00', ink: '#141414' },
+      ink: { background: '#141414', foreground: '#fbfbf7', accent: '#f5bfc6', secondary: '#fbefdc', ink: '#fbfbf7' },
+      red: { background: '#c8102e', foreground: '#fbfbf7', accent: '#fbfbf7', secondary: '#f5bfc6', ink: '#141414' },
+      amber: { background: '#fbefdc', foreground: '#141414', accent: '#c8102e', secondary: '#a85a00', ink: '#141414' },
+    })
   })
 
   it('creates deterministic safe filenames without accented or private profile text', () => {

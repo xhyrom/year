@@ -1,7 +1,7 @@
 import type { CardFormat, CardTemplateId, MomentPlace, PeriodStats, RankedEmoji } from '../domain/rewind'
 import type { MascotConfig } from '../domain/mascot'
 
-export type StudioPalette = 'cobalt' | 'paper' | 'butter' | 'coral'
+export type StudioPalette = 'paper' | 'ink' | 'red' | 'amber'
 
 export interface CardOptions {
   template: CardTemplateId
@@ -18,10 +18,10 @@ export const CARD_DIMENSIONS: Record<CardFormat, { width: number; height: number
 }
 
 export const CARD_PALETTES: Record<StudioPalette, { background: string; foreground: string; accent: string; secondary: string; ink: string }> = {
-  cobalt: { background: '#4646D8', foreground: '#E4EDF2', accent: '#F2D76E', secondary: '#FF826E', ink: '#14213D' },
-  paper: { background: '#E4EDF2', foreground: '#14213D', accent: '#FF826E', secondary: '#4646D8', ink: '#14213D' },
-  butter: { background: '#F2D76E', foreground: '#14213D', accent: '#4646D8', secondary: '#FF826E', ink: '#14213D' },
-  coral: { background: '#FF826E', foreground: '#14213D', accent: '#F2D76E', secondary: '#4646D8', ink: '#14213D' },
+  paper: { background: '#fbfbf7', foreground: '#141414', accent: '#c8102e', secondary: '#a85a00', ink: '#141414' },
+  ink: { background: '#141414', foreground: '#fbfbf7', accent: '#f5bfc6', secondary: '#fbefdc', ink: '#fbfbf7' },
+  red: { background: '#c8102e', foreground: '#fbfbf7', accent: '#fbfbf7', secondary: '#f5bfc6', ink: '#141414' },
+  amber: { background: '#fbefdc', foreground: '#141414', accent: '#c8102e', secondary: '#a85a00', ink: '#141414' },
 }
 
 export function cardFileName(template: CardTemplateId, format: CardFormat, year: number): string {
