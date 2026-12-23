@@ -1,8 +1,33 @@
+# dependencies
 node_modules/
+
+# output
+out/
 dist/
+*.tgz
+
+# test and coverage
 playwright-report/
 test-results/
 artifacts/
-.superpowers/
+coverage/
+*.lcov
+
+# logs
+logs/
+*.log
+
+# local files
+.env
+.env.*
 *.local
+.superpowers/
+
+# caches
+.eslintcache
+.cache/
 *.tsbuildinfo
+
+# editors and OS
+.idea/
+.DS_Store

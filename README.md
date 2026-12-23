@@ -1,27 +1,28 @@
 # year
 
-A monorepo of yearly projects — small apps that sum up a year of something. Everything here runs locally and respects your data.
+A monorepo of yearly projects — small apps that sum up a year of something, or count down to the next one. Everything here runs locally and respects your data.
 
 [![CI](https://github.com/xhyrom/year/actions/workflows/ci.yml/badge.svg)](https://github.com/xhyrom/year/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-c8102e.svg)](LICENSE)
 
 ## Projects
 
 | App | What it does | Status |
 | --- | --- | --- |
 | [**Discord Rewind**](rewind) | Your year. Your signal. A private, retro-styled year-in-review built from your Discord Data Package, entirely in the browser. | Ready |
+| [**Countdown bot**](discord) | A simple Discord bot for countdowns. | Running |
+| [**www**](www) | Web presence for the year projects. | Workspace |
 
 ![Discord Rewind](rewind/docs/assets/landing.png)
 
 ## Layout
 
 ```
-  rewind/           Discord Rewind app, tests, docs and design history
-  discord/          your Discord bot (countdown) — its own project
-docs/               shared notes (when there is something to share)
+rewind/    Discord Rewind: React + Vite app, tests, docs and design history
+discord/   the countdown Discord bot
+www/       web app workspace
 ```
 
-Each app has its own README, package.json and tests. Root scripts forward to Discord Rewind for convenience:
+Root scripts forward to Discord Rewind for convenience:
 
 ```bash
 bun install        # installs all workspaces
@@ -32,7 +33,7 @@ bun run build
 bun run test:e2e
 ```
 
-Or work inside the app directly:
+Or work inside a project directly:
 
 ```bash
 cd rewind
@@ -52,4 +53,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the app's own README. New yearly apps
 
 ## License
 
-[MIT](LICENSE) © 2026 xhyrom. Discord Rewind is an independent project, not affiliated with Discord Inc.
+Discord Rewind is [MIT](rewind/LICENSE) © 2026 xhyrom. The countdown bot keeps its original [Apache-2.0](LICENSE) license. Discord Rewind is an independent project, not affiliated with Discord Inc.

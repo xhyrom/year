@@ -100,4 +100,4 @@ Issues and pull requests are welcome — see [CONTRIBUTING.md](../../CONTRIBUTIN
 
 ## License
 
-[MIT](../../LICENSE) © 2026 xhyrom. Independent project, not affiliated with Discord Inc.
+[MIT](LICENSE) © 2026 xhyrom. Independent project, not affiliated with Discord Inc.

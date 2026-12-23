@@ -1,10 +1,13 @@
 {
   "name": "year",
+  "type": "module",
   "private": true,
   "version": "0.1.0",
-  "description": "A monorepo of yearly projects. Discord Rewind and friends.",
+  "description": "A monorepo of yearly projects. Discord Rewind, countdown bot and friends.",
   "license": "MIT",
   "workspaces": [
+    "discord",
+    "www",
     "rewind"
   ],
   "scripts": {
@@ -13,6 +16,13 @@
     "test": "bun run --cwd rewind test --run",
     "typecheck": "bun run --cwd rewind typecheck",
     "test:e2e": "bun run --cwd rewind test:e2e"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "prettier": "^3.6.2"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
   },
   "engines": {
     "node": ">=22.13.0"
