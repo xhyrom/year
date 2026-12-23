@@ -31,7 +31,7 @@ Requires **Node.js 22.13+** (Node 24 recommended) and npm.
 
 ```bash
 git clone https://github.com/xhyrom/year.git
-cd year/discord
+cd year/rewind
 bun install
 bun run dev
 ```

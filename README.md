@@ -9,14 +9,15 @@ A monorepo of yearly projects — small apps that sum up a year of something. Ev
 
 | App | What it does | Status |
 | --- | --- | --- |
-| [**Discord Rewind**](discord) | Your year. Your signal. A private, retro-styled year-in-review built from your Discord Data Package, entirely in the browser. | Ready |
+| [**Discord Rewind**](rewind) | Your year. Your signal. A private, retro-styled year-in-review built from your Discord Data Package, entirely in the browser. | Ready |
 
-![Discord Rewind](discord/docs/assets/landing.png)
+![Discord Rewind](rewind/docs/assets/landing.png)
 
 ## Layout
 
 ```
-  discord-rewind/   React + Vite app, tests, docs and design history
+  rewind/           Discord Rewind app, tests, docs and design history
+  discord/          your Discord bot (countdown) — its own project
 docs/               shared notes (when there is something to share)
 ```
 
@@ -25,7 +26,7 @@ Each app has its own README, package.json and tests. Root scripts forward to Dis
 ```bash
 bun install        # installs all workspaces
 bun run dev        # start Discord Rewind
-bun test           # unit tests
+bun run test       # unit tests
 bun run typecheck
 bun run build
 bun run test:e2e
@@ -34,7 +35,7 @@ bun run test:e2e
 Or work inside the app directly:
 
 ```bash
-cd discord
+cd rewind
 bun run dev
 ```
 

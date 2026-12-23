@@ -44,11 +44,11 @@
     "vite",
     "statistics"
   ],
-  "homepage": "https://github.com/xhyrom/year/tree/main/apps/discord-rewind#readme",
+  "homepage": "https://github.com/xhyrom/year/tree/main/rewind#readme",
   "repository": {
     "type": "git",
     "url": "https://github.com/xhyrom/year.git",
-    "directory": "discord"
+    "directory": "rewind"
   },
   "bugs": {
     "url": "https://github.com/xhyrom/year/issues"

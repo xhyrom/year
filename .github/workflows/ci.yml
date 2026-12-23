@@ -7,7 +7,7 @@ on:
 
 defaults:
   run:
-    working-directory: discord
+    working-directory: rewind
 
 jobs:
   verify:
