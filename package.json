@@ -5,14 +5,14 @@
   "description": "A monorepo of yearly projects. Discord Rewind and friends.",
   "license": "MIT",
   "workspaces": [
-    "apps/*"
+    "discord"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace apps/discord-rewind",
-    "build": "npm run build --workspace apps/discord-rewind",
-    "test": "npm test --workspace apps/discord-rewind -- --run",
-    "typecheck": "npm run typecheck --workspace apps/discord-rewind",
-    "test:e2e": "npm run test:e2e --workspace apps/discord-rewind"
+    "dev": "bun run --cwd discord dev",
+    "build": "bun run --cwd discord build",
+    "test": "bun run --cwd discord test --run",
+    "typecheck": "bun run --cwd discord typecheck",
+    "test:e2e": "bun run --cwd discord test:e2e"
   },
   "engines": {
     "node": ">=22.13.0"

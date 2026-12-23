@@ -4,10 +4,10 @@
 - Use Kimi (`e-infra_olda/kimi-k3.1-pro`) for subagents. Do not use Claude Haiku.
 
 ## Commands
-- `npm test -- --run` — unit/component tests (Vitest)
-- `npm run typecheck`, `npm run build`
-- `npm run test:e2e` — Playwright, system Chrome (`channel: 'chrome'`), builds and previews on port 4173. Build first if a preview is already running on that port.
-- `npm audit`
+- `bun run test --run` — unit/component tests (Vitest)
+- `bun run typecheck`, `bun run build`
+- `bun run test:e2e` — Playwright, system Chrome (`channel: 'chrome'`), builds and previews on port 4173. Build first if a preview is already running on that port.
+- `bun audit`
 
 ## Layout
 - `src/domain/` — types and statistics (messages, activity, people, private insights)

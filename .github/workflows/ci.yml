@@ -7,35 +7,31 @@ on:
 
 defaults:
   run:
-    working-directory: apps/discord-rewind
+    working-directory: discord
 
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - run: npm ci
+          bun-version: latest
+      - run: bun install --frozen-lockfile
         working-directory: .
-      - run: npm test -- --run
-      - run: npm run typecheck
-      - run: npm run build
-      - run: npm audit --audit-level=high
+      - run: bun run test --run
+      - run: bun run typecheck
+      - run: bun run build
+      - run: bun audit --audit-level=high
 
   browser:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - run: npm ci
+          bun-version: latest
+      - run: bun install --frozen-lockfile
         working-directory: .
-      - run: npx playwright install chrome --with-deps
-      - run: npm run test:e2e
+      - run: bunx playwright install chrome --with-deps
+      - run: bun run test:e2e

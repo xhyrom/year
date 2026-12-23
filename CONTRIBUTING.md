@@ -7,21 +7,21 @@ Thanks for wanting to help! Issues, ideas and pull requests are welcome.
 Requires Node.js 22.13+ (Node 24 recommended) and npm.
 
 ```bash
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 ## Before opening a PR
 
 ```bash
-npm test -- --run
-npm run typecheck
-npm run build
-npm run test:e2e
-npm audit
+bun run test --run
+bun run typecheck
+bun run build
+bun run test:e2e
+bun audit
 ```
 
-Browser tests need Google Chrome (`channel: 'chrome'`); install it with `npx playwright install chrome` if needed. Add or update tests for behaviour changes, and keep test output clean.
+Browser tests need Google Chrome (`channel: 'chrome'`); install it with `bunx playwright install chrome` if needed. Add or update tests for behaviour changes, and keep test output clean.
 
 ## Ground rules
 

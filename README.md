@@ -9,14 +9,13 @@ A monorepo of yearly projects — small apps that sum up a year of something. Ev
 
 | App | What it does | Status |
 | --- | --- | --- |
-| [**Discord Rewind**](apps/discord-rewind) | Your year. Your signal. A private, retro-styled year-in-review built from your Discord Data Package, entirely in the browser. | Ready |
+| [**Discord Rewind**](discord) | Your year. Your signal. A private, retro-styled year-in-review built from your Discord Data Package, entirely in the browser. | Ready |
 
-![Discord Rewind](apps/discord-rewind/docs/assets/landing.png)
+![Discord Rewind](discord/docs/assets/landing.png)
 
 ## Layout
 
 ```
-apps/
   discord-rewind/   React + Vite app, tests, docs and design history
 docs/               shared notes (when there is something to share)
 ```
@@ -24,19 +23,19 @@ docs/               shared notes (when there is something to share)
 Each app has its own README, package.json and tests. Root scripts forward to Discord Rewind for convenience:
 
 ```bash
-npm install        # installs all workspaces
-npm run dev        # start Discord Rewind
-npm test           # unit tests
-npm run typecheck
-npm run build
-npm run test:e2e
+bun install        # installs all workspaces
+bun run dev        # start Discord Rewind
+bun test           # unit tests
+bun run typecheck
+bun run build
+bun run test:e2e
 ```
 
 Or work inside the app directly:
 
 ```bash
-cd apps/discord-rewind
-npm run dev
+cd discord
+bun run dev
 ```
 
 ## Principles
@@ -48,7 +47,7 @@ npm run dev
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the app's own README. New yearly apps are welcome: put them in `apps/<name>`, add them to the table above and keep the root CI green.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the app's own README. New yearly apps are welcome: put them in `<name>/`, add them to the table above and keep the root CI green.
 
 ## License
 

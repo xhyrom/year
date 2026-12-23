@@ -31,9 +31,9 @@ Requires **Node.js 22.13+** (Node 24 recommended) and npm.
 
 ```bash
 git clone https://github.com/xhyrom/year.git
-cd year/apps/discord-rewind
-npm install
-npm run dev
+cd year/discord
+bun install
+bun run dev
 ```
 
 Open the address Vite prints, drop in your ZIP, or click **Launch demo**.
@@ -54,11 +54,11 @@ Include activity data if you want voice time, reactions and app sessions. Those 
 It's a static React + Vite app with no server-side component:
 
 ```bash
-npm install
-npm run build
+bun install
+bun run build
 ```
 
-Publish the generated **`dist/`** directory on any static host (Vercel, Netlify, GitHub Pages…). Build command `npm run build`, output `dist`, Node 22.13+ or 24. No environment variables, API keys or runtime services.
+Publish the generated **`dist/`** directory on any static host (Vercel, Netlify, GitHub Pages…). Build command `bun run build`, output `dist`, Node 22.13+ or 24. No environment variables, API keys or runtime services.
 
 ## What the metrics mean
 
@@ -77,11 +77,11 @@ Message content becomes aggregate metrics in a Web Worker; components and cards 
 ## Development
 
 ```bash
-npm test -- --run   # unit and component tests
-npm run typecheck
-npm run build
-npm run test:e2e    # Playwright, uses installed Chrome
-npm audit
+bun run test --run   # unit and component tests
+bun run typecheck
+bun run build
+bun run test:e2e    # Playwright, uses installed Chrome
+bun audit
 ```
 
 The browser suite covers real and broken ZIP imports, the demo journey offline, report tabs on desktop and mobile, reduced motion, keyboard focus, PNG dimensions, long names and privacy.
