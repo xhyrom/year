@@ -53,4 +53,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the app's own README. New yearly apps
 
 ## License
 
-Discord Rewind is [MIT](rewind/LICENSE) © 2026 xhyrom. The countdown bot keeps its original [Apache-2.0](LICENSE) license. Discord Rewind is an independent project, not affiliated with Discord Inc.
+Discord Rewind is [MIT](LICENSE) © 2026 xhyrom. The countdown bot keeps its original [Apache-2.0](LICENSE) license. Discord Rewind is an independent project, not affiliated with Discord Inc.
