@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --pretty false",
     "test": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "deploy": "bun run build && bunx wrangler deploy"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

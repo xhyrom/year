@@ -60,6 +60,17 @@ bun run build
 
 Publish the generated **`dist/`** directory on any static host (Vercel, Netlify, GitHub Pages…). Build command `bun run build`, output `dist`, Node 22.13+ or 24. No environment variables, API keys or runtime services.
 
+### Cloudflare Workers Static Assets
+
+The repo includes `wrangler.jsonc` with `assets.directory = "./dist"` and SPA not-found handling. Deploy with:
+
+```bash
+bunx wrangler login   # once
+bun run deploy        # builds, then wrangler deploy
+```
+
+Wrangler serves the files as static assets on your `workers.dev` subdomain or a custom domain. There is no Worker script and no server-side code; everything still runs locally in the visitor's browser.
+
 ## What the metrics mean
 
 - Only **your sent messages** count; other people's messages and deleted content aren't in the export.
