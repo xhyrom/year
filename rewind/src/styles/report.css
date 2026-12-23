@@ -1,0 +1,141 @@
+/* The bar heights also set the scrollspy strip in ReportPage.tsx. */
+:root { --masthead-height: 60px; --tabs-height: 44px; --bars-clearance: calc(var(--masthead-height) + var(--tabs-height) + 1rem); }
+.rewind-app { min-height: 100svh; background: var(--paper); }
+/* Anything scrolled into view, by a tab or by focus moving, stops below the sticky bars. */
+html:has(.report) { scroll-padding-top: var(--bars-clearance); }
+/* The bars' own controls sit inside that padding; without this, focusing one would scroll the page. */
+:is(.masthead, .report-tabs) * { scroll-margin-top: calc(-1 * var(--bars-clearance)); }
+
+.masthead { position: sticky; z-index: 3; top: 0; height: var(--masthead-height); padding: 0 clamp(1rem, 3vw, 2.5rem); display: flex; align-items: center; gap: .75rem 1.25rem; border-bottom: 3px solid var(--ink); background: var(--paper); }
+.masthead .wordmark { margin-right: auto; }
+.masthead .period-picker select { min-height: 36px; padding: .3rem .6rem; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--sheet); font-variant-numeric: tabular-nums; }
+.masthead .keycap { min-height: 36px; padding: .3rem .75rem; }
+
+.report-tabs { position: sticky; z-index: 2; top: var(--masthead-height); height: var(--tabs-height); padding: 0 clamp(1rem, 3vw, 2.5rem); display: flex; gap: 1.25rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--hair); background: var(--paper); }
+.report-tabs::-webkit-scrollbar { display: none; }
+.report-tabs button { flex: none; padding: 3px 0 0; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--ink-2); font-weight: 600; font-stretch: 85%; white-space: nowrap; transition: border-color 120ms ease; }
+.report-tabs button:hover { border-bottom-color: var(--hair); color: var(--ink); }
+.report-tabs button[aria-current] { border-bottom-color: var(--red); color: var(--ink); }
+.report-tabs button:focus-visible { outline-offset: -3px; }
+
+.report-body { max-width: 1480px; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; }
+.report-section { min-width: 0; }
+/* Focus lands here after a tab jump; only keyboard users get the marker. */
+.report-section:focus-visible { outline: 2px solid var(--red); outline-offset: .6rem; }
+/* Room for the last section to reach the top, so its tab can become active. */
+.report-section:last-child { min-height: calc(100svh - var(--masthead-height) - var(--tabs-height) - 4rem); }
+
+.report-warnings { margin-top: 1rem; border: 1px solid var(--amber); background: var(--amber-soft); }
+.report-warnings button { width: 100%; min-height: 40px; padding: .5rem .75rem; border: 0; background: transparent; color: var(--amber); font-weight: 650; text-align: left; }
+.report-warnings small { margin-left: .4rem; text-decoration: underline; text-underline-offset: 3px; }
+.report-warnings ul { margin: 0; padding: 0 .75rem .65rem 1.9rem; overflow-wrap: anywhere; }
+
+.report-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; margin-top: 1rem; }
+.report-actions p { margin: 0; color: var(--muted); font-size: .85rem; }
+
+.report-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.kpi-row + .report-grid { margin-top: 1rem; }
+@media (min-width: 900px) {
+  .report-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .report-grid-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rhythm-year { grid-column: 1 / -1; }
+}
+
+.report-panel, .kind-split { min-width: 0; padding: .75rem .85rem; border: 1px solid var(--hair); background: var(--sheet); }
+.report-panel h3, .kind-split h3 { margin: 0 0 .75rem; font-family: var(--font); font-size: 1rem; font-weight: 750; }
+.report-panel p { margin: 0; color: var(--ink-2); }
+.report-grid > .ranked-table, .emoji-column { border: 1px solid var(--hair); background: var(--sheet); }
+.report-quiet { margin: 0; padding: .75rem .85rem; border: 1px solid var(--hair); color: var(--muted); }
+
+.fact-list { margin: 0; }
+.fact-list > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-top: 1px solid var(--hair); }
+.fact-list > div:first-child { border-top: 0; padding-top: 0; }
+.fact-list dt { flex: none; max-width: 55%; color: var(--ink-2); }
+.fact-list dd { min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; }
+.fact-list strong { font-weight: 750; font-stretch: 85%; }
+.fact-list small { display: block; color: var(--muted); font-size: .8rem; }
+.fact-unknown { color: var(--muted); }
+.fact-marked::before { content: ''; display: inline-block; width: .6em; height: .6em; margin-right: .4em; border-radius: 50%; background: var(--red); }
+
+.opening-lead { margin: 0 0 1rem; color: var(--ink-2); }
+.opening-archetype { margin: 1rem 0 0; }
+.opening-archetype strong { font-weight: 800; font-stretch: 75%; font-size: 1.25rem; }
+.opening-archetype span { color: var(--muted); }
+
+.kind-split-bar { display: flex; gap: 2px; height: 14px; }
+.kind-split p { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .5rem 0 0; font-size: .85rem; }
+.kind-split p i { display: inline-block; width: .7em; height: .7em; margin-right: .4em; }
+.kind-servers { background: var(--ink); }
+.kind-dms { background: var(--red); }
+.kind-groups { background: var(--amber); }
+
+.sidekick-panel > p:first-child { color: var(--muted); font-size: .8rem; }
+.sidekick-panel h3 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; font-stretch: 70%; line-height: 1; overflow-wrap: anywhere; }
+
+.on-air-panel { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; flex-direction: row-reverse; gap: 1rem; }
+.on-air-panel .stamp { margin: .25rem; }
+.on-air-panel .stamp-ink { font-size: 2rem; }
+.on-air-panel div p { margin-top: .6rem; color: var(--muted); font-size: .85rem; }
+
+/* Three stops on one ink line: down the page on phones, across it when there is room. */
+.silence-line { --stop: 13px; margin: 0; padding: 0; display: grid; list-style: none; }
+.silence-line li { position: relative; padding: 0 0 1.25rem 1.75rem; }
+.silence-line li:last-child { padding-bottom: 0; }
+.silence-line li::before { content: ''; box-sizing: border-box; position: absolute; z-index: 1; left: 0; top: .2rem; width: var(--stop); height: var(--stop); border: 2px solid var(--ink); border-radius: 50%; background: var(--sheet); }
+.silence-line li:not(:last-child)::after { content: ''; position: absolute; left: calc(var(--stop) / 2 - 1px); top: .5rem; bottom: -.5rem; width: 2px; background: var(--ink); }
+.silence-line span { display: block; color: var(--muted); font-size: .8rem; }
+.silence-line strong { font-weight: 750; font-stretch: 85%; }
+.silence-line .silence-gap strong { font-size: 1.6rem; font-weight: 800; font-stretch: 70%; line-height: 1; }
+@media (min-width: 600px) {
+  .silence-line { grid-template-columns: repeat(3, 1fr); }
+  .silence-line li, .silence-line li:last-child { padding: 1.5rem .75rem 0 0; }
+  .silence-line li:not(:last-child)::after { left: 0; right: 0; top: calc(.2rem + var(--stop) / 2 - 1px); bottom: auto; width: auto; height: 2px; }
+}
+
+.emoji-column tbody th { font-size: 1.25rem; }
+.emoji-column > p { margin: 0; padding: .5rem .6rem; color: var(--muted); font-size: .85rem; }
+
+.award-count { margin: 0 0 .75rem; color: var(--muted); font-size: .85rem; }
+.award-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 1px; margin: 0; padding: 1px; list-style: none; }
+.award { min-width: 0; padding: 1rem .85rem; background: var(--sheet); outline: 1px solid var(--hair); overflow-wrap: anywhere; }
+.award p { margin: .75rem 0 0; color: var(--ink-2); font-size: .85rem; }
+.award small { display: block; margin-top: .25rem; color: var(--muted); font-size: .8rem; }
+.award-locked .stamp { border: 1px solid var(--hair); outline: 0; color: var(--muted); transform: none; }
+
+.report-panel.archetype-text h3 { margin-bottom: .2rem; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; font-stretch: 70%; line-height: 1; overflow-wrap: anywhere; }
+.archetype-text .archetype-subtitle { margin-bottom: .75rem; font-weight: 750; font-stretch: 85%; }
+.archetype-text ul { display: grid; justify-items: start; gap: .6rem; margin: 1.1rem 0; padding: 0; list-style: none; font-weight: 750; font-stretch: 85%; }
+/* The loop is drawn for a single word; a whole line needs more room so the stroke clears the text. */
+.archetype-text .red-loop { padding: .45em 1.4em; }
+.archetype-text .archetype-level { color: var(--muted); font-size: .85rem; }
+.archetype-text .report-actions { margin: 1.25rem 0 .75rem; }
+.archetype-mascot-panel { display: grid; gap: 1.25rem; align-content: start; justify-items: center; }
+.archetype-portrait { width: min(100%, 320px); border: 1.5px solid var(--ink); padding: .5rem; }
+
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart g:focus { outline: none; }
+.chart-hit { fill: transparent; }
+.chart g:hover .chart-hit, .chart g:focus .chart-hit { fill: rgb(20 20 20 / .06); }
+.chart g:focus-visible .chart-hit { stroke: var(--ink); stroke-width: 1.5; }
+.chart-bar { fill: var(--ink); }
+.chart .chart-peak { fill: var(--red); }
+.chart-axis { stroke: var(--ink); stroke-width: 1.5; }
+.chart-rule { stroke: var(--hair); }
+.chart-area { fill: var(--tint); }
+.chart-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.chart-dot { fill: var(--ink); opacity: 0; }
+.chart g:hover .chart-dot, .chart g:focus .chart-dot { opacity: 1; }
+.chart .chart-peak-label { fill: var(--red); font-weight: 750; }
+.chart-day:hover { stroke: var(--ink); stroke-width: 1.5; }
+.chart-day:focus-visible { outline: none; stroke: var(--ink); stroke-width: 2.5; }
+.chart-tip { position: absolute; z-index: 1; width: max-content; max-width: 100%; padding: .2rem .45rem; background: var(--ink); color: var(--sheet); font-size: .8rem; pointer-events: none; }
+/* The year stays readable on phones: it scrolls in its panel. The top padding is room for the tooltip. */
+.heatmap-scroll { overflow-x: auto; margin-top: -.75rem; padding: 1.75rem 2px 2px; }
+.chart-heatmap { min-width: 720px; }
+/* The drawings shrink with their viewBox, so phones need bigger lettering to stay legible. */
+@media (max-width: 600px) {
+  .chart-columns text, .chart-hours text { font-size: 17px; }
+  .archetype-mascot-panel .mascot-editor { gap: .7rem; }
+}

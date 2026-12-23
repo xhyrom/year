@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+html { color: var(--ink); background: var(--paper); font-family: var(--body); font-synthesis: none; }
+body { margin: 0; min-width: 320px; font-size: 15px; line-height: 1.4; }
+button, input, select { font: inherit; }
+button, a, summary, select { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; }
+button:not(:disabled), select, summary { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+::selection { color: var(--sheet); background: var(--red); }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+h1, h2, h3, p { margin-top: 0; }
+h1, h2, h3 { font-family: var(--display); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.text-button { border: 0; background: transparent; padding: 0; display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 750; }
+.muted { color: var(--muted); }
+.wordmark { display: inline-flex; align-items: baseline; font-size: 1.7rem; font-weight: 800; font-stretch: 70%; letter-spacing: -.01em; }
+.wordmark i { margin: 0 .04em; color: var(--red); font-style: normal; }
+.period-picker { display: flex; align-items: center; gap: 0.65rem; font-size: 0.82rem; color: var(--muted); }
+.period-picker select { color: var(--ink); font-weight: 750; }
+@media (max-width: 650px) { .period-picker > span { display: none; } }
+/* Zero, not nearly zero: any other duration would start a transition on every element. */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; } }

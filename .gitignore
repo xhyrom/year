@@ -1,34 +1,33 @@
-# dependencies (bun install)
-node_modules
+# dependencies
+node_modules/
 
 # output
-out
-dist
+out/
+dist/
 *.tgz
 
-# code coverage
-coverage
+# test and coverage
+playwright-report/
+test-results/
+artifacts/
+coverage/
 *.lcov
 
 # logs
-logs
-_.log
-report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
+logs/
+*.log
 
-# dotenv environment variable files
+# local files
 .env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
+.env.*
+*.local
+.superpowers/
 
 # caches
 .eslintcache
-.cache
+.cache/
 *.tsbuildinfo
 
-# IntelliJ based IDEs
-.idea
-
-# Finder (MacOS) folder config
+# editors and OS
+.idea/
 .DS_Store
