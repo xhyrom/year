@@ -1,52 +1,49 @@
 # year
 
-A monorepo of yearly projects — small apps that sum up a year of something, or count down to the next one. Everything here runs locally and respects your data.
+Simple monorepo for my yearly projects.
 
-[![CI](https://github.com/xhyrom/year/actions/workflows/ci.yml/badge.svg)](https://github.com/xhyrom/year/actions/workflows/ci.yml)
+### Projects
 
-## Projects
+- **[rewind](rewind)** — your year. your signal. a retro-styled Discord year-in-review that runs entirely in your browser
+- **[discord](discord)** — simple discord bot for countdown(s)
+- **[www](www)** — web workspace
 
-| App | What it does | Status |
-| --- | --- | --- |
-| [**Discord Rewind**](rewind) | Your year. Your signal. A private, retro-styled year-in-review built from your Discord Data Package, entirely in the browser. | Ready |
-| [**Countdown bot**](discord) | A simple Discord bot for countdowns. | Running |
-| [**www**](www) | Web presence for the year projects. | Workspace |
+### Requirements
 
-![Discord Rewind](rewind/docs/assets/landing.png)
+[bun](https://bun.sh) is required for development. The easiest way to get it is the [official installer](https://bun.sh/docs/installation)
 
-## Layout
-
-```
-rewind/    Discord Rewind: React + Vite app, tests, docs and design history
-discord/   the countdown Discord bot
-www/       web app workspace
-```
-
-Root scripts forward to Discord Rewind for convenience:
+### How to run?
 
 ```bash
-bun install        # installs all workspaces
-bun run dev        # start Discord Rewind
-bun run test       # unit tests
-bun run typecheck
-bun run build
-bun run test:e2e
-```
-
-Or work inside a project directly:
-
-```bash
-cd rewind
+git clone https://github.com/xhyrom/year.git
+cd year
+bun install
 bun run dev
 ```
 
-## Principles
+This starts Discord Rewind. Drop in your Discord Data Package ZIP, or click **Launch demo**.
 
-- **Local first.** No accounts, backends or uploads unless a project explicitly says so.
-- **Real data only.** No invented metrics; missing data is unknown, not zero.
-- **Playful, not generic.** Each project gets its own visual voice.
-- **English UI and docs**, Conventional Commits, tests before merge.
+<details>
+<summary>Development</summary>
 
-## Contributing
+Work on a specific project:
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the app's own README. New yearly apps are welcome: put them in `<name>/`, add them to the table above and keep the root CI green.
+```bash
+cd rewind
+bun install
+bun run dev
+```
+
+Useful commands (from the root):
+
+```bash
+bun run test        # unit and component tests
+bun run typecheck
+bun run build
+bun run test:e2e    # Playwright, uses installed Chrome
+bun audit
+```
+
+Each project has its own README with more details.
+
+</details>
