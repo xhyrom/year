@@ -4,7 +4,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "A monorepo of yearly projects. Discord Rewind, countdown bot and friends.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "workspaces": [
     "discord",
     "www",
