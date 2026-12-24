@@ -19,4 +19,4 @@
 - Message contents never leave accumulators; private insights never reach cards/PNG/ZIP.
 - Unknown (event type absent from the whole package) is null, never 0.
 - Visual system: retro paper/ink/red (see `rewind/src/styles/tokens.css`), Archivo, condensed display, tabular numbers. No gradients, no rounded SaaS cards.
-- Licenses: root MIT; `discord/` keeps Apache-2.0.
+- License: Apache-2.0 for the whole monorepo.
