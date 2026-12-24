@@ -50,7 +50,3 @@ bun run dev
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the app's own README. New yearly apps are welcome: put them in `<name>/`, add them to the table above and keep the root CI green.
-
-## License
-
-All projects in this repo are under the [Apache-2.0](LICENSE) license. Discord Rewind is an independent project, not affiliated with Discord Inc.
