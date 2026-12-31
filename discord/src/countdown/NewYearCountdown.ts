@@ -254,7 +254,7 @@ export class NewYearCountdown extends Countdown {
       "🎉 As we eagerly await the arrival of the New Year, let's check in on the countdown times across the globe! 🌍\n";
 
     try {
-      const messages = await channel.messages.fetch({ limit: 5 });
+      const messages = await channel.messages.fetch({ limit: 1 });
       const lastMessage = messages.find(
         (m: any) => m.author.id === client.user?.id && m.embeds.length > 0,
       );
